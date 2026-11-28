@@ -53,9 +53,13 @@ export const staffNav: Record<"Instructor" | "Administrator", StaffNavItem[]> = 
     { id: "instructor", label: "My Courses", icon: BookOpen, tab: "courses" },
     { id: "announcements", label: "Announcements", icon: Bell },
     { id: "calendar", label: "Calendar", icon: CalendarDays },
+    { id: "discussions", label: "Class Discussions", icon: MessageCircle },
+    { id: "planner", label: "Study Planner", icon: CheckCircle2 },
+    { id: "notes", label: "My Notes", icon: NotebookPen },
   ],
   Administrator: [
     { id: "admin", label: "Dashboard", icon: LayoutDashboard },
+    { id: "discussions", label: "Class Discussions", icon: MessageCircle },
     { id: "announcements", label: "Announcements", icon: Bell },
   ],
 };
@@ -98,8 +102,8 @@ export const rolePages: Record<Role, Page[]> = {
     "notes",
     ...shared,
   ],
-  Instructor: ["instructor", "calendar", ...shared],
-  Administrator: ["admin", ...shared],
+  Instructor: ["instructor", "calendar", "discussions", "planner", "notes", ...shared],
+  Administrator: ["admin", "discussions", ...shared],
 };
 
 export function pageForRole(role: Role, page: Page) {

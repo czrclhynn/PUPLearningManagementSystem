@@ -5,8 +5,11 @@ import { registerAdmin } from "./modules/admin.js";
 import { registerAnnouncements } from "./modules/announcements.js";
 import { registerAuth, reject } from "./modules/auth.js";
 import { registerCalendar } from "./modules/calendar.js";
+import { registerDiscussions } from "./modules/discussions.js";
 import { registerHealthRoutes } from "./modules/health/routes.js";
 import { registerLearning } from "./modules/learning.js";
+import { registerNotes } from "./modules/notes.js";
+import { registerPlanner } from "./modules/planner.js";
 
 export function createApp(pool?: Pool, secureCookie = false, trustProxy: boolean | string = false) {
   const app = Fastify({
@@ -53,6 +56,9 @@ export function createApp(pool?: Pool, secureCookie = false, trustProxy: boolean
         registerAnnouncements(api, pool);
         registerCalendar(api, pool);
         registerAccount(api, pool);
+        registerNotes(api, pool);
+        registerPlanner(api, pool);
+        registerDiscussions(api, pool);
       },
       { prefix: "/api" },
     );

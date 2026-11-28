@@ -108,6 +108,26 @@
   gap: 7px;
   padding: 15px 0;
 }
+.planner-stats {
+  grid-template-columns: 1fr;
+}
+.planner-form {
+  margin-bottom: 17px;
+}
+.task-panel .filter-bar {
+  margin: 0;
+}
+.deadline-row {
+  width: 100%;
+  background: none;
+  border-left: 0;
+  border-right: 0;
+  border-top: 0;
+  text-align: left;
+}
+.task-row .icon-btn {
+  flex: none;
+}
 .study-day {
   display: grid;
   grid-template-columns: 38px 1fr 28px;

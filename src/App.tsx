@@ -210,9 +210,17 @@ export default function App() {
       );
     if (page === "grades")
       return <GradesPage courses={data.courses} activities={data.activities} />;
-    if (page === "planner") return <PlannerPage />;
-    if (page === "discussions") return <DiscussionsPage />;
-    if (page === "notes") return <NotesPage />;
+    if (page === "planner")
+      return (
+        <PlannerPage
+          role={user.role}
+          onSessionExpired={endSession}
+          onOpenCourse={(id) => openCourse(id, "activities")}
+        />
+      );
+    if (page === "discussions")
+      return <DiscussionsPage role={user.role} onSessionExpired={endSession} />;
+    if (page === "notes") return <NotesPage onSessionExpired={endSession} />;
     if (page === "announcements")
       return <AnnouncementsPage role={user.role} onSessionExpired={endSession} />;
     if (page === "instructor")
@@ -275,9 +283,6 @@ export default function App() {
           <p className="page" role="alert">
             {sessionError}
           </p>
-        )}
-        {["planner", "discussions", "notes"].includes(page) && (
-          <p className="page admin-message">Preview · This section includes sample content.</p>
         )}
         {content}
         <footer className="app-footer">
