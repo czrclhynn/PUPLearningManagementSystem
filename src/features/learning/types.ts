@@ -9,6 +9,8 @@ export type LearningCourse = {
   status: RecordStatus;
 };
 
+export type SubmissionType = "text" | "file" | "both";
+
 export type Activity = {
   id: string;
   course_id: string;
@@ -19,6 +21,7 @@ export type Activity = {
   material_url: string | null;
   created_at: string;
   status: RecordStatus;
+  submission_type: SubmissionType;
 };
 
 export type Submission = {
@@ -29,6 +32,10 @@ export type Submission = {
   score: number | null;
   feedback: string | null;
   graded_at: string | null;
+  file_name: string | null;
+  file_size: number | null;
+  file_type: string | null;
+  has_file: boolean;
 };
 
 export type StudentActivity = Activity & Submission;

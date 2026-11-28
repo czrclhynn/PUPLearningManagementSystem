@@ -5,6 +5,8 @@ import { Badge } from "../../components/ui/Badge";
 import { toast } from "../../components/ui/Toast";
 import { academicDate, gradeAverage } from "./academic";
 import { FeedStatus } from "./FeedStatus";
+import { formatBytes, submissionLabels } from "./fileUtils";
+import { DownloadFileButton } from "./files";
 import type { Activity, StaffCourse, StaffSubmission } from "./types";
 import { useLearning } from "./useLearning";
 
@@ -166,6 +168,7 @@ export function CourseWorkspace({
                   Due {academicDate(current.due_date)} · {current.max_points} points · Created{" "}
                   {academicDate(current.created_at)}
                 </p>
+                <p>Submit: {submissionLabels[current.submission_type]}</p>
               </div>
               <Badge tone={current.status === "Active" ? "submitted" : "neutral"}>
                 {current.status}
@@ -215,9 +218,25 @@ export function CourseWorkspace({
                       {submission.score !== null && ` · ${submission.score}/${current.max_points}`}
                     </summary>
                     <p>Submitted {academicDate(submission.submitted_at)}</p>
-                    <p className="learning-text">
-                      {submission.submission_content || "No text response recorded."}
-                    </p>
+                    {(current.submission_type !== "file" || submission.submission_content) && (
+                      <p className="learning-text">
+                        {submission.submission_content || "No text response recorded."}
+                      </p>
+                    )}
+                    {submission.has_file && submission.file_name && (
+                      <p className="learning-row">
+                        <span>
+                          {submission.file_name}
+                          {submission.file_size !== null &&
+                            ` (${formatBytes(submission.file_size)})`}
+                        </span>
+                        <DownloadFileButton
+                          fileName={submission.file_name}
+                          path={`${path}/${current.id}/submissions/${submission.submission_id}/file`}
+                          onSessionExpired={onSessionExpired}
+                        />
+                      </p>
+                    )}
                     {submission.graded_at && (
                       <p>
                         Graded {academicDate(submission.graded_at)} by {submission.graded_by}
@@ -363,6 +382,7 @@ function ActivityEditor({
       due_date: `${form.get("due_date")}:00+08:00`,
       max_points: Number(form.get("max_points")),
       material_url: form.get("material_url"),
+      submission_type: form.get("submission_type"),
     };
     setSaving(true);
     setError("");
@@ -439,6 +459,18 @@ function ActivityEditor({
             maxLength={2000}
             defaultValue={activity?.material_url ?? ""}
           />
+        </label>
+        <label>
+          Submission type
+          <select
+            name="submission_type"
+            aria-label="Submission type"
+            defaultValue={activity?.submission_type ?? "text"}
+          >
+            <option value="text">Text response</option>
+            <option value="file">File upload</option>
+            <option value="both">Text and file</option>
+          </select>
         </label>
         {error && <p role="alert">{error}</p>}
         <div>
