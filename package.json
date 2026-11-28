@@ -5,6 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "dev:fresh": "vite --force",
     "build": "vite build",
     "build:api": "corepack pnpm --dir apps/api build",
     "preview": "vite preview",

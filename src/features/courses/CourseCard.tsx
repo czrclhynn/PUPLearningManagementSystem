@@ -1,4 +1,5 @@
 import { ArrowRight, BookOpen, ClipboardCheck, Library } from "lucide-react";
+import { courseAccent } from "../../components/ui/accent";
 import { Progress } from "../../components/ui/Progress";
 import type { LearningCourse, StudentActivity } from "../learning/types";
 
@@ -18,7 +19,7 @@ export function CourseCard({
     : 0;
   return (
     <article className="course-card card">
-      <div className="course-cover maroon">
+      <div className={`course-cover ${courseAccent(course.course_code)}`}>
         <span>{course.course_code}</span>
         <BookOpen size={30} />
       </div>

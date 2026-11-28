@@ -9,7 +9,7 @@ export default defineConfig({
   expect: { timeout: live ? 15000 : 5000 },
   reporter: process.env.CI ? "github" : "list",
   use: {
-    baseURL: live ? "http://127.0.0.1:8443" : "http://127.0.0.1:4173",
+    baseURL: live ? (process.env.LMS_BASE_URL ?? "http://127.0.0.1:8443") : "http://127.0.0.1:4173",
     channel: "chromium",
     actionTimeout: live ? 15000 : 0,
     trace: live ? "off" : "retain-on-failure",

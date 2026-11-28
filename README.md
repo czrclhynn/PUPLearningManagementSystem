@@ -87,6 +87,12 @@ corepack pnpm dev --host 127.0.0.1
 
 Open [http://127.0.0.1:8443](http://127.0.0.1:8443) and sign in with an existing account. Vite proxies browser requests to the API. For a different frontend port, pass `--port 5173`.
 
+If the page stays blank after installing or updating packages, and the browser console shows `504 (Outdated Optimize Dep)`, stop the dev server and start it once with a fresh dependency cache:
+
+```sh
+corepack pnpm dev:fresh --host 127.0.0.1
+```
+
 ## Configuration
 
 The API reads database variables from the root `.env`. Shell variables take precedence. Set shared frontend and API settings such as `API_PORT` in both terminals when changing their defaults.

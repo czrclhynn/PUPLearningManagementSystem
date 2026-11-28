@@ -15,6 +15,7 @@ import { initials } from "../../app/navigation";
 import { Badge } from "../../components/ui/Badge";
 import { Progress } from "../../components/ui/Progress";
 import { StatCard } from "../../components/ui/StatCard";
+import { toast } from "../../components/ui/Toast";
 import { CourseWorkspace } from "../learning/CourseWorkspace";
 import { AdminEditor } from "./AdminEditor";
 import type { AdminData, Editor, Status } from "./types";
@@ -40,7 +41,7 @@ export function AdminDashboard({ onSessionExpired }: { onSessionExpired: () => v
   const [section, setSection] = useState<(typeof tabs)[number]>("Overview");
   const [data, setData] = useState<AdminData>();
   const [error, setError] = useState("");
-  const [notice, setNotice] = useState("");
+  const [showInactive, setShowInactive] = useState(false);
   const [loading, setLoading] = useState(true);
   const [editor, setEditor] = useState<Editor>();
   const [search, setSearch] = useState("");
@@ -92,7 +93,7 @@ export function AdminDashboard({ onSessionExpired }: { onSessionExpired: () => v
 
   function saved(message: string) {
     setEditor(undefined);
-    setNotice(message);
+    toast(message);
     setLoading(true);
     void reload();
   }
@@ -100,9 +101,12 @@ export function AdminDashboard({ onSessionExpired }: { onSessionExpired: () => v
   const shownAccounts =
     data?.accounts.filter(
       (account) =>
+        (showInactive || account.status === "Active") &&
         (!role || role === account.role) &&
         `${account.name} ${account.email}`.toLowerCase().includes(search.trim().toLowerCase()),
     ) ?? [];
+  const shownCourses =
+    data?.courses.filter((course) => showInactive || course.status === "Active") ?? [];
   const students = data?.accounts.filter((account) => account.role === "Student") ?? [];
   const instructorsAwaitingReview =
     data?.accounts.filter((account) => account.instructor_approval === "Pending") ?? [];
@@ -134,6 +138,10 @@ export function AdminDashboard({ onSessionExpired }: { onSessionExpired: () => v
   const shownEnrollments =
     data?.enrollments.filter(
       (item) =>
+        (showInactive ||
+          (item.status === "Active" &&
+            item.student_status === "Active" &&
+            item.course_status === "Active")) &&
         (!courseFilter || item.course_id === courseFilter) &&
         (!studentFilter || item.student_id === studentFilter),
     ) ?? [];
@@ -177,11 +185,6 @@ export function AdminDashboard({ onSessionExpired }: { onSessionExpired: () => v
       {loading && (
         <p className="admin-message" role="status">
           Loading administrator data…
-        </p>
-      )}
-      {notice && (
-        <p className="admin-message" role="status">
-          {notice}
         </p>
       )}
       {error && (
@@ -266,6 +269,7 @@ export function AdminDashboard({ onSessionExpired }: { onSessionExpired: () => v
               <option value="Instructor">Instructors</option>
               <option value="Administrator">Administrators</option>
             </select>
+            <InactiveToggle checked={showInactive} onChange={setShowInactive} />
           </div>
           {shownAccounts.map((account) => (
             <div className="user-row admin-record" key={account.id}>
@@ -313,7 +317,10 @@ export function AdminDashboard({ onSessionExpired }: { onSessionExpired: () => v
           {!data.stats.active_instructors && (
             <p className="admin-message">Add or activate an instructor to create a course.</p>
           )}
-          {data.courses.map((course) => (
+          <div className="toolbar">
+            <InactiveToggle checked={showInactive} onChange={setShowInactive} />
+          </div>
+          {shownCourses.map((course) => (
             <div className="user-row admin-record" key={course.id}>
               <div className="avatar small">
                 <BookOpen size={17} />
@@ -339,7 +346,13 @@ export function AdminDashboard({ onSessionExpired }: { onSessionExpired: () => v
               </button>
             </div>
           ))}
-          {!data.courses.length && <p className="admin-message">No courses yet.</p>}
+          {!shownCourses.length && (
+            <p className="admin-message">
+              {data.courses.length
+                ? "No active courses. Show inactive records to see all."
+                : "No courses yet."}
+            </p>
+          )}
         </section>
       )}
       {data && section === "Enrollments" && (
@@ -396,6 +409,7 @@ export function AdminDashboard({ onSessionExpired }: { onSessionExpired: () => v
                 </option>
               ))}
             </select>
+            <InactiveToggle checked={showInactive} onChange={setShowInactive} />
           </div>
           {shownEnrollments.map((enrollment) => (
             <div className="user-row admin-record" key={enrollment.id}>
@@ -480,6 +494,25 @@ export function AdminDashboard({ onSessionExpired }: { onSessionExpired: () => v
         />
       )}
     </div>
+  );
+}
+
+function InactiveToggle({
+  checked,
+  onChange,
+}: {
+  checked: boolean;
+  onChange: (value: boolean) => void;
+}) {
+  return (
+    <label className="check-label inactive-toggle">
+      <input
+        type="checkbox"
+        checked={checked}
+        onChange={(event) => onChange(event.target.checked)}
+      />
+      <span>Show inactive records</span>
+    </label>
   );
 }
 

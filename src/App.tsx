@@ -5,6 +5,8 @@ import { api, ApiError, errorMessage, type SessionUser } from "./app/api";
 import { Sidebar } from "./app/Sidebar";
 import { Header } from "./app/Header";
 import { EmptyPage } from "./components/ui/EmptyPage";
+import { Toaster } from "./components/ui/Toast";
+import { MaterialsPage } from "./features/materials/MaterialsPage";
 import { Login } from "./features/auth/Login";
 import { Dashboard } from "./features/dashboard/Dashboard";
 import { CoursesPage } from "./features/courses/CoursesPage";
@@ -98,7 +100,7 @@ export default function App() {
   }, []);
   const studentPage =
     user?.role === "Student" &&
-    ["dashboard", "courses", "course", "activities", "grades"].includes(page);
+    ["dashboard", "courses", "course", "materials", "activities", "grades"].includes(page);
   const learning = useLearning<StudentLearning>(
     studentPage ? "/learning/" : null,
     endSession,
@@ -186,6 +188,14 @@ export default function App() {
           onSessionExpired={endSession}
         />
       );
+    if (page === "materials")
+      return (
+        <MaterialsPage
+          courses={data.courses}
+          activities={data.activities}
+          openCourse={openCourse}
+        />
+      );
     if (page === "calendar") return <CalendarPage />;
     if (page === "grades")
       return <GradesPage courses={data.courses} activities={data.activities} />;
@@ -250,10 +260,17 @@ export default function App() {
         )}
         {content}
         <footer className="app-footer">
-          <span>PUP Learning Portal · Academic Year 2024–2025</span>
+          <span>PUP Learning Portal · Academic Year {academicYear()}</span>
           <span>Privacy · Accessibility · Support</span>
         </footer>
       </div>
+      <Toaster />
     </div>
   );
+}
+
+/** The Philippine academic year starts in August. */
+function academicYear(today = new Date()) {
+  const start = today.getMonth() >= 7 ? today.getFullYear() : today.getFullYear() - 1;
+  return `${start}–${start + 1}`;
 }

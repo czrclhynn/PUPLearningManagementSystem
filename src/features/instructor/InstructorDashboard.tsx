@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { BookOpen, CalendarDays, ClipboardCheck, Users } from "lucide-react";
+import { courseAccent } from "../../components/ui/accent";
 import { StatCard } from "../../components/ui/StatCard";
 import { CourseWorkspace } from "../learning/CourseWorkspace";
 import { FeedStatus } from "../learning/FeedStatus";
@@ -75,7 +76,7 @@ export function InstructorDashboard({
               </div>
               {courses.map((course) => (
                 <div className="managed-course" key={course.id}>
-                  <div className="course-badge maroon">
+                  <div className={`course-badge ${courseAccent(course.course_code)}`}>
                     <BookOpen size={18} />
                   </div>
                   <div>

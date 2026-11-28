@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Plus, X } from "lucide-react";
 import { api, ApiError, errorMessage } from "../../app/api";
 import { Badge } from "../../components/ui/Badge";
+import { toast } from "../../components/ui/Toast";
 import { academicDate, gradeAverage } from "./academic";
 import { FeedStatus } from "./FeedStatus";
 import type { Activity, StaffCourse, StaffSubmission } from "./types";
@@ -24,7 +25,6 @@ export function CourseWorkspace({
   );
   const [selected, setSelected] = useState("");
   const [editor, setEditor] = useState<Activity | "new">();
-  const [notice, setNotice] = useState("");
   const [failure, setFailure] = useState("");
   const [saving, setSaving] = useState(false);
   if (!data) return <FeedStatus error={error} refresh={refresh} />;
@@ -46,7 +46,7 @@ export function CourseWorkspace({
   ).length;
 
   function updated(message: string) {
-    setNotice(message);
+    toast(message);
     setFailure("");
     refresh();
     onChange?.();
@@ -138,7 +138,6 @@ export function CourseWorkspace({
             </button>
           )}
         </div>
-        {notice && <p role="status">{notice}</p>}
         {failure && <p role="alert">{failure}</p>}
         {!activities.length && <p>No activities have been created.</p>}
         {activities.length > 0 && (

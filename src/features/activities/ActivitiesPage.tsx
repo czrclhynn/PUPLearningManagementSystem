@@ -2,6 +2,7 @@ import { useState, type FormEvent } from "react";
 import { ArrowLeft, ClipboardCheck, ExternalLink, Send } from "lucide-react";
 import { api, ApiError, errorMessage } from "../../app/api";
 import { Badge } from "../../components/ui/Badge";
+import { toast } from "../../components/ui/Toast";
 import { academicDate, activityStatus } from "../learning/academic";
 import type { LearningCourse, StudentActivity } from "../learning/types";
 
@@ -115,6 +116,7 @@ function ActivityDetails({
         body: { response },
       });
       setSaved(true);
+      toast("Response submitted.");
       refresh();
     } catch (failure) {
       if (failure instanceof ApiError && failure.status === 401) onSessionExpired();
@@ -158,7 +160,6 @@ function ActivityDetails({
       </section>
       <aside className="card submission-card">
         <h3>Your submission</h3>
-        {saved && <p role="status">Response submitted.</p>}
         {error && <p role="alert">{error}</p>}
         {activity.submission_id ? (
           <>

@@ -16,6 +16,7 @@ export type Page =
   | "dashboard"
   | "courses"
   | "course"
+  | "materials"
   | "activities"
   | "calendar"
   | "grades"
@@ -43,6 +44,7 @@ export const titles: Record<Page, string> = {
   dashboard: "Dashboard",
   courses: "My Courses",
   course: "Course Details",
+  materials: "Learning Materials",
   activities: "Activities & Assessments",
   calendar: "Academic Calendar",
   grades: "My Grades",
@@ -62,10 +64,27 @@ export const workspace: Record<Role, Page> = {
   Student: "dashboard",
 };
 
+const shared: Page[] = ["settings", "help", "announcements"];
+export const rolePages: Record<Role, Page[]> = {
+  Student: [
+    "dashboard",
+    "courses",
+    "course",
+    "materials",
+    "activities",
+    "calendar",
+    "grades",
+    "planner",
+    "discussions",
+    "notes",
+    ...shared,
+  ],
+  Instructor: ["instructor", ...shared],
+  Administrator: ["admin", ...shared],
+};
+
 export function pageForRole(role: Role, page: Page) {
-  if (page === "settings" || page === "help" || page === "announcements") return page;
-  if (role === "Student" && page !== "admin" && page !== "instructor") return page;
-  return workspace[role];
+  return rolePages[role].includes(page) ? page : workspace[role];
 }
 
 export function initials(name: string) {

@@ -24,13 +24,22 @@ export function createApp(pool?: Pool, secureCookie = false) {
             return reject(reply, 403, "Request could not be verified.");
         });
         api.get("/health/database", async (_request, reply) => {
-          const { rows } = await pool.query(`
-          SELECT ssl, to_regclass('lms.users') IS NOT NULL AS migrated
-          FROM pg_stat_ssl WHERE pid = pg_backend_pid()
-        `);
-          return rows[0]?.migrated
-            ? { status: "ok", ssl: rows[0].ssl }
-            : reject(reply, 503, "Database migration is required.");
+          // Report TLS for this API's own connection. pg_stat_ssl describes the
+          // server-side hop, which is unencrypted behind the Supabase pooler.
+          const client = await pool.connect();
+          try {
+            const { rows } = await client.query(
+              "SELECT to_regclass('lms.users') IS NOT NULL AS migrated",
+            );
+            const stream = (
+              client as unknown as { connection?: { stream?: { encrypted?: boolean } } }
+            ).connection?.stream;
+            return rows[0]?.migrated
+              ? { status: "ok", ssl: stream?.encrypted === true }
+              : reject(reply, 503, "Database migration is required.");
+          } finally {
+            client.release();
+          }
         });
         registerAuth(api, pool, secureCookie);
         registerAdmin(api, pool);

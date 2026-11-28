@@ -182,6 +182,7 @@ test("live Supabase administration, role restrictions and logout", async ({
     const duplicate = await enroll();
     await expect(duplicate.getByRole("alert")).toContainText("already exists");
     await duplicate.getByRole("button", { name: "Cancel" }).click();
+    await page.getByLabel("Show inactive records").check();
     await page.getByLabel("Filter by course").selectOption(course.id);
     await page
       .getByLabel("Filter by student")

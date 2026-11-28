@@ -55,7 +55,7 @@ export function Sidebar({
         <nav>
           <span className="nav-label">{user.role.toUpperCase()} WORKSPACE</span>
           {items.map((item) => {
-            const active = item.id === "materials" ? page === "course" : page === item.id;
+            const active = page === item.id;
             return (
               <button
                 key={item.id}
@@ -63,8 +63,7 @@ export function Sidebar({
                 data-tooltip={item.label}
                 aria-label={item.label}
                 onClick={() => {
-                  if (item.id === "materials") onNavigate("course", "materials");
-                  else onNavigate(item.id as Page);
+                  onNavigate(item.id as Page);
                   onClose();
                 }}
               >

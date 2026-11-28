@@ -34,3 +34,6 @@ logs/
 /test-results/
 /coverage/
 /apps/api/dist/
+
+# Internal planning document, never committed
+/docs/IMPLEMENTATION_PLAN.md
