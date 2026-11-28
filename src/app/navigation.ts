@@ -40,6 +40,25 @@ export const navItems = [
   { id: "notes", label: "My Notes", icon: NotebookPen },
   { id: "announcements", label: "Announcements", icon: Bell },
 ] as const;
+type StaffNavItem = {
+  id: Page;
+  label: string;
+  icon: typeof LayoutDashboard;
+  /** Section hint passed to the page; "courses" scrolls the instructor course list into view. */
+  tab?: string;
+};
+export const staffNav: Record<"Instructor" | "Administrator", StaffNavItem[]> = {
+  Instructor: [
+    { id: "instructor", label: "Dashboard", icon: LayoutDashboard },
+    { id: "instructor", label: "My Courses", icon: BookOpen, tab: "courses" },
+    { id: "announcements", label: "Announcements", icon: Bell },
+    { id: "calendar", label: "Calendar", icon: CalendarDays },
+  ],
+  Administrator: [
+    { id: "admin", label: "Dashboard", icon: LayoutDashboard },
+    { id: "announcements", label: "Announcements", icon: Bell },
+  ],
+};
 export const titles: Record<Page, string> = {
   dashboard: "Dashboard",
   courses: "My Courses",
@@ -79,7 +98,7 @@ export const rolePages: Record<Role, Page[]> = {
     "notes",
     ...shared,
   ],
-  Instructor: ["instructor", ...shared],
+  Instructor: ["instructor", "calendar", ...shared],
   Administrator: ["admin", ...shared],
 };
 

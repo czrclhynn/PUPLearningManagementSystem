@@ -1,15 +1,19 @@
 import Fastify from "fastify";
 import type { Pool } from "pg";
 import { registerAdmin } from "./modules/admin.js";
+import { registerAnnouncements } from "./modules/announcements.js";
 import { registerAuth, reject } from "./modules/auth.js";
 import { registerHealthRoutes } from "./modules/health/routes.js";
 import { registerLearning } from "./modules/learning.js";
 
-export function createApp(pool?: Pool, secureCookie = false) {
+export function createApp(pool?: Pool, secureCookie = false, trustProxy: boolean | string = false) {
   const app = Fastify({
     logger: false,
+    trustProxy,
     bodyLimit: 32768,
-    ajv: { customOptions: { coerceTypes: false } },
+    // removeAdditional: false makes additionalProperties: false reject unknown fields with 400
+    // instead of silently stripping them.
+    ajv: { customOptions: { coerceTypes: false, removeAdditional: false } },
   });
   app.register(registerHealthRoutes);
   if (pool) {
@@ -44,6 +48,7 @@ export function createApp(pool?: Pool, secureCookie = false) {
         registerAuth(api, pool, secureCookie);
         registerAdmin(api, pool);
         registerLearning(api, pool);
+        registerAnnouncements(api, pool);
       },
       { prefix: "/api" },
     );

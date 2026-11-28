@@ -209,14 +209,18 @@
 }
 .notification-button > span {
   position: absolute;
-  width: 7px;
-  height: 7px;
+  top: 2px;
+  right: 2px;
+  min-width: 16px;
+  height: 16px;
+  padding: 0 4px;
   background: var(--red);
-  border: 2px solid white;
-  box-sizing: content-box;
-  border-radius: 50%;
-  top: 6px;
-  right: 6px;
+  color: #fff;
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 16px;
+  text-align: center;
+  border-radius: 8px;
 }
 .profile-trigger {
   height: 46px;

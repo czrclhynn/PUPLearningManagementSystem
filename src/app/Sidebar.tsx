@@ -7,7 +7,7 @@ import {
   X,
 } from "lucide-react";
 import { type Page } from "./navigation";
-import { initials, navItems, workspace } from "./navigation";
+import { initials, navItems, staffNav } from "./navigation";
 import type { SessionUser } from "./api";
 import { Logo } from "../components/ui/Logo";
 
@@ -15,6 +15,7 @@ export function Sidebar({
   user,
   pendingActivities,
   page,
+  tab,
   onNavigate,
   open,
   onClose,
@@ -24,16 +25,16 @@ export function Sidebar({
   user: SessionUser;
   pendingActivities?: number;
   page: Page;
+  tab?: string;
   onNavigate: (page: Page, tab?: string) => void;
   open: boolean;
   onClose: () => void;
   collapsed: boolean;
   onToggleCollapse: () => void;
 }) {
-  const items =
-    user.role === "Student"
-      ? navItems
-      : [{ id: workspace[user.role], label: "Dashboard", icon: LayoutDashboard }];
+  const items: { id: Page; label: string; icon: typeof LayoutDashboard; tab?: string }[] =
+    user.role === "Student" ? [...navItems] : staffNav[user.role];
+  const inCourses = tab === "courses";
   return (
     <>
       {open && <button className="sidebar-scrim" onClick={onClose} aria-label="Close navigation" />}
@@ -55,15 +56,18 @@ export function Sidebar({
         <nav>
           <span className="nav-label">{user.role.toUpperCase()} WORKSPACE</span>
           {items.map((item) => {
-            const active = page === item.id;
+            const active =
+              page === item.id &&
+              (user.role === "Student" || inCourses === (item.tab === "courses"));
             return (
               <button
-                key={item.id}
+                key={item.label}
+                aria-current={active ? "page" : undefined}
                 className={active ? "active" : ""}
                 data-tooltip={item.label}
                 aria-label={item.label}
                 onClick={() => {
-                  onNavigate(item.id as Page);
+                  onNavigate(item.id, item.tab);
                   onClose();
                 }}
               >

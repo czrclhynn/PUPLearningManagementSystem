@@ -148,7 +148,13 @@ test("live Supabase administration, role restrictions and logout", async ({
     expect(course.instructor_name).toBe(instructor.name);
     const duplicateCourse = await page.request.post("/api/admin/courses", {
       headers: requestHeaders,
-      data: { ...course, course_code: code.toLowerCase() },
+      data: {
+        course_code: code.toLowerCase(),
+        course_name: course.course_name,
+        description: course.description,
+        instructor_id: course.instructor_id,
+        status: course.status,
+      },
     });
     expect(duplicateCourse.status()).toBe(409);
     await page.getByRole("button", { name: `Edit course ${code}` }).click();
@@ -259,7 +265,13 @@ test("live Supabase administration, role restrictions and logout", async ({
     if (course?.status === "Active") {
       const response = await page.request.put(`/api/admin/courses/${course.id}`, {
         headers: requestHeaders,
-        data: { ...course, status: "Inactive" },
+        data: {
+          course_code: course.course_code,
+          course_name: course.course_name,
+          description: course.description,
+          instructor_id: course.instructor_id,
+          status: "Inactive",
+        },
       });
       expect(response.ok()).toBe(true);
     }
@@ -270,7 +282,7 @@ test("live Supabase administration, role restrictions and logout", async ({
     )) {
       const response = await page.request.put(`/api/admin/accounts/${account.id}`, {
         headers: requestHeaders,
-        data: { ...account, status: "Inactive" },
+        data: { name: account.name, email: account.email, status: "Inactive" },
       });
       expect(response.ok()).toBe(true);
     }

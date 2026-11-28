@@ -314,7 +314,13 @@ test("an administrator, instructor, and student complete a live academic workflo
         (
           await admin.request.put(`/api/admin/courses/${course.id}`, {
             headers,
-            data: { ...course, status: "Inactive" },
+            data: {
+              course_code: course.course_code,
+              course_name: course.course_name,
+              description: course.description,
+              instructor_id: course.instructor_id,
+              status: "Inactive",
+            },
           })
         ).ok(),
       ).toBe(true);
@@ -335,7 +341,7 @@ test("an administrator, instructor, and student complete a live academic workflo
           (
             await admin.request.put(`/api/admin/accounts/${user.id}`, {
               headers,
-              data: { ...user, status: "Inactive" },
+              data: { name: user.name, email: user.email, status: "Inactive" },
             })
           ).ok(),
         ).toBe(true);

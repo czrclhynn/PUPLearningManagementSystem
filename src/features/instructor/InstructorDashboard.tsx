@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { BookOpen, CalendarDays, ClipboardCheck, Users } from "lucide-react";
 import { courseAccent } from "../../components/ui/accent";
 import { StatCard } from "../../components/ui/StatCard";
@@ -10,9 +10,11 @@ import { useLearning } from "../learning/useLearning";
 export function InstructorDashboard({
   name,
   onSessionExpired,
+  focusCourses = false,
 }: {
   name: string;
   onSessionExpired: () => void;
+  focusCourses?: boolean;
 }) {
   const { data, error, refresh } = useLearning<{ courses: InstructorCourse[] }>(
     "/learning/",
@@ -21,6 +23,11 @@ export function InstructorDashboard({
   const [courseId, setCourseId] = useState("");
   const courses = data?.courses ?? [];
   const selected = courses.find((course) => course.id === courseId) ?? courses[0];
+  const loaded = !!data;
+  useEffect(() => {
+    if (focusCourses && loaded)
+      document.getElementById("instructor-courses")?.scrollIntoView({ block: "start" });
+  }, [focusCourses, loaded]);
 
   return (
     <div className="page">
@@ -67,7 +74,7 @@ export function InstructorDashboard({
             />
           </div>
           <div className="instructor-grid">
-            <section className="card">
+            <section className="card" id="instructor-courses" tabIndex={-1}>
               <div className="section-head">
                 <div>
                   <h2>Assigned courses</h2>

@@ -1,21 +1,11 @@
-import { useState } from "react";
-import {
-  ArrowRight,
-  Bell,
-  ChevronDown,
-  LogOut,
-  Menu,
-  Moon,
-  Search,
-  Settings,
-  Sun,
-  User,
-} from "lucide-react";
+import { useEffect, useState } from "react";
+import { Bell, ChevronDown, LogOut, Menu, Moon, Search, Settings, Sun, User } from "lucide-react";
 import { initials, type Page } from "./navigation";
-import type { SessionUser } from "./api";
+import { api, type SessionUser } from "./api";
 
 export function Header({
   title,
+  page,
   onMenu,
   onNavigate,
   user,
@@ -25,6 +15,7 @@ export function Header({
   onThemeToggle,
 }: {
   title: string;
+  page: Page;
   onMenu: () => void;
   onNavigate: (p: Page) => void;
   user: SessionUser;
@@ -33,8 +24,21 @@ export function Header({
   theme: "light" | "dark";
   onThemeToggle: () => void;
 }) {
-  const [notifications, setNotifications] = useState(false);
+  const [unread, setUnread] = useState(0);
   const [profile, setProfile] = useState(false);
+  useEffect(() => {
+    const controller = new AbortController();
+    const load = () =>
+      api<{ unread: number }>("/announcements/unread-count", { signal: controller.signal })
+        .then((result) => setUnread(result.unread))
+        .catch(() => undefined);
+    void load();
+    window.addEventListener("lms-announcements-changed", load);
+    return () => {
+      controller.abort();
+      window.removeEventListener("lms-announcements-changed", load);
+    };
+  }, [page]);
   return (
     <header className="topbar">
       <div className="topbar-title">
@@ -62,42 +66,18 @@ export function Header({
         <div className="relative">
           <button
             className="icon-btn notification-button"
-            aria-label="Notifications"
+            aria-label={`Notifications, ${unread} unread`}
             onClick={() => {
-              setNotifications(!notifications);
+              onNavigate("announcements");
               setProfile(false);
             }}
           >
             <Bell size={20} />
+            {unread > 0 && <span aria-hidden="true">{unread > 99 ? "99+" : unread}</span>}
           </button>
-          {notifications && (
-            <div className="popover notification-popover">
-              <div className="popover-head">
-                <div>
-                  <strong>Notifications</strong>
-                  <span>No portal notifications</span>
-                </div>
-              </div>
-              <button
-                className="view-all"
-                onClick={() => {
-                  onNavigate("announcements");
-                  setNotifications(false);
-                }}
-              >
-                View announcements <ArrowRight size={15} />
-              </button>
-            </div>
-          )}
         </div>
         <div className="relative">
-          <button
-            className="profile-trigger"
-            onClick={() => {
-              setProfile(!profile);
-              setNotifications(false);
-            }}
-          >
+          <button className="profile-trigger" onClick={() => setProfile(!profile)}>
             <div className="avatar small">{initials(user.name)}</div>
             <span>
               <strong>{user.name}</strong>

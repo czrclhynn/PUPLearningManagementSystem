@@ -202,9 +202,16 @@ export default function App() {
     if (page === "planner") return <PlannerPage />;
     if (page === "discussions") return <DiscussionsPage />;
     if (page === "notes") return <NotesPage />;
-    if (page === "announcements") return <AnnouncementsPage />;
+    if (page === "announcements")
+      return <AnnouncementsPage role={user.role} onSessionExpired={endSession} />;
     if (page === "instructor")
-      return <InstructorDashboard name={user.name} onSessionExpired={endSession} />;
+      return (
+        <InstructorDashboard
+          name={user.name}
+          onSessionExpired={endSession}
+          focusCourses={courseTab === "courses"}
+        />
+      );
     if (page === "admin") return <AdminDashboard onSessionExpired={endSession} />;
     if (page === "settings")
       return (
@@ -233,6 +240,7 @@ export default function App() {
             .length
         }
         page={page}
+        tab={courseTab}
         onNavigate={navigate}
         open={sidebar}
         onClose={() => setSidebar(false)}
@@ -242,6 +250,7 @@ export default function App() {
       <div className={`app-main ${sidebarCollapsed ? "sidebar-collapsed" : ""}`}>
         <Header
           title={titles[page]}
+          page={page}
           onMenu={() => setSidebar(true)}
           onNavigate={navigate}
           user={user}
@@ -255,7 +264,7 @@ export default function App() {
             {sessionError}
           </p>
         )}
-        {["calendar", "planner", "discussions", "notes", "announcements"].includes(page) && (
+        {["calendar", "planner", "discussions", "notes"].includes(page) && (
           <p className="page admin-message">Preview · This section includes sample content.</p>
         )}
         {content}
