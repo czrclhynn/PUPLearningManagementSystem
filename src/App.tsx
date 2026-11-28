@@ -13,6 +13,7 @@ import { CoursesPage } from "./features/courses/CoursesPage";
 import { CoursePage } from "./features/courses/CoursePage";
 import { ActivitiesPage } from "./features/activities/ActivitiesPage";
 import { CalendarPage } from "./features/calendar/CalendarPage";
+import { SettingsPage } from "./features/settings/SettingsPage";
 import { GradesPage } from "./features/grades/GradesPage";
 import { PlannerPage } from "./features/planner/PlannerPage";
 import { DiscussionsPage } from "./features/discussions/DiscussionsPage";
@@ -196,7 +197,17 @@ export default function App() {
           openCourse={openCourse}
         />
       );
-    if (page === "calendar") return <CalendarPage />;
+    if (page === "calendar")
+      return (
+        <CalendarPage
+          onSessionExpired={endSession}
+          onOpenDeadline={(item) => {
+            if (user.role === "Instructor") navigate("instructor", "courses");
+            else if (item.course_id) openCourse(item.course_id, "activities");
+            else navigate("activities");
+          }}
+        />
+      );
     if (page === "grades")
       return <GradesPage courses={data.courses} activities={data.activities} />;
     if (page === "planner") return <PlannerPage />;
@@ -215,12 +226,13 @@ export default function App() {
     if (page === "admin") return <AdminDashboard onSessionExpired={endSession} />;
     if (page === "settings")
       return (
-        <div className="page">
-          <EmptyPage
-            title="Account settings"
-            copy="Manage your profile, privacy, accessibility, and notification preferences."
-          />
-        </div>
+        <SettingsPage
+          user={user}
+          theme={theme}
+          onThemeChange={setTheme}
+          onUserChange={setUser}
+          onSessionExpired={endSession}
+        />
       );
     return (
       <div className="page">
@@ -264,7 +276,7 @@ export default function App() {
             {sessionError}
           </p>
         )}
-        {["calendar", "planner", "discussions", "notes"].includes(page) && (
+        {["planner", "discussions", "notes"].includes(page) && (
           <p className="page admin-message">Preview · This section includes sample content.</p>
         )}
         {content}

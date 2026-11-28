@@ -78,12 +78,14 @@
   border-radius: 3px;
   padding: 4px;
   margin-top: 6px;
-  font-size: 7px;
+  font-size: 10px;
+  cursor: pointer;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
   text-align: left;
 }
+.calendar-event.personal,
 .calendar-event.e1 {
   border-color: var(--gold);
   background: #fff5df;
@@ -152,4 +154,39 @@
   height: 7px;
   border-radius: 2px;
   background: var(--maroon);
+}
+.calendar-event.submitted {
+  border-color: #2e7d32;
+  background: #e8f5e9;
+  color: #1b5e20;
+}
+.calendar-grid.week > div {
+  min-height: 220px;
+}
+.calendar-form {
+  padding: 18px;
+  margin-bottom: 13px;
+}
+.calendar-form-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 12px;
+}
+.calendar-form select {
+  width: 100%;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--ink);
+  padding: 8px 10px;
+}
+.calendar-agenda {
+  padding: 8px 16px 16px;
+}
+.agenda-row .calendar-event {
+  margin-top: 0;
+}
+.calendar-empty {
+  padding: 24px 0;
+  text-align: center;
 }

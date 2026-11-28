@@ -1,8 +1,10 @@
 import Fastify from "fastify";
 import type { Pool } from "pg";
+import { registerAccount } from "./modules/account.js";
 import { registerAdmin } from "./modules/admin.js";
 import { registerAnnouncements } from "./modules/announcements.js";
 import { registerAuth, reject } from "./modules/auth.js";
+import { registerCalendar } from "./modules/calendar.js";
 import { registerHealthRoutes } from "./modules/health/routes.js";
 import { registerLearning } from "./modules/learning.js";
 
@@ -49,6 +51,8 @@ export function createApp(pool?: Pool, secureCookie = false, trustProxy: boolean
         registerAdmin(api, pool);
         registerLearning(api, pool);
         registerAnnouncements(api, pool);
+        registerCalendar(api, pool);
+        registerAccount(api, pool);
       },
       { prefix: "/api" },
     );

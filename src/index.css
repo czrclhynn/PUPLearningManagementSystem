@@ -9,6 +9,7 @@
 @import "./features/courses/courses.css";
 @import "./features/activities/activities.css";
 @import "./features/calendar/calendar.css";
+@import "./features/settings/settings.css";
 @import "./features/grades/grades.css";
 @import "./features/planner/planner.css";
 @import "./features/discussions/discussions.css";

@@ -12,7 +12,7 @@ const sessionHours = 12;
 const rememberHours = 7 * 24;
 const hashToken = (token: string) => createHash("sha256").update(token).digest("hex");
 
-function requestToken(request: FastifyRequest) {
+export function requestToken(request: FastifyRequest) {
   const match = /(?:^|;\s*)pup_session=([a-f0-9]{64})(?:;|$)/.exec(request.headers.cookie ?? "");
   return match ? hashToken(match[1]) : null;
 }
