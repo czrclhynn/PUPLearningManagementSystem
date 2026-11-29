@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { BookOpen, CalendarDays, ClipboardCheck, Users } from "lucide-react";
 import { courseAccent } from "../../components/ui/accent";
 import { StatCard } from "../../components/ui/StatCard";
@@ -28,6 +28,19 @@ export function InstructorDashboard({
   const { terms, termId, setTermId, visible: courses } = useTermFilter(allCourses, currentTermId);
   const selected = courses.find((course) => course.id === courseId) ?? courses[0];
   const loaded = !!data;
+  const workspaceRef = useRef<HTMLDivElement>(null);
+  const [manageRequest, setManageRequest] = useState(0);
+  const manage = (id: string) => {
+    setCourseId(id);
+    setManageRequest((count) => count + 1);
+  };
+  useEffect(() => {
+    if (!manageRequest) return;
+    const target = workspaceRef.current;
+    if (!target) return;
+    target.scrollIntoView({ behavior: "smooth", block: "start" });
+    target.focus({ preventScroll: true });
+  }, [manageRequest]);
   useEffect(() => {
     if (focusCourses && loaded)
       document.getElementById("instructor-courses")?.scrollIntoView({ block: "start" });
@@ -102,7 +115,7 @@ export function InstructorDashboard({
                   <button
                     className="btn tertiary small"
                     aria-pressed={selected?.id === course.id}
-                    onClick={() => setCourseId(course.id)}
+                    onClick={() => manage(course.id)}
                   >
                     Manage course
                   </button>
@@ -125,7 +138,7 @@ export function InstructorDashboard({
                       <strong>{course.course_code}</strong>
                       <p>{course.review_count} awaiting grading</p>
                     </div>
-                    <button className="btn tertiary small" onClick={() => setCourseId(course.id)}>
+                    <button className="btn tertiary small" onClick={() => manage(course.id)}>
                       Review course
                     </button>
                   </div>
@@ -136,13 +149,23 @@ export function InstructorDashboard({
             </section>
           </div>
           {selected && (
-            <CourseWorkspace
-              key={selected.id}
-              courseId={selected.id}
-              canManage
-              onChange={refresh}
-              onSessionExpired={onSessionExpired}
-            />
+            <div
+              ref={workspaceRef}
+              id="course-workspace"
+              tabIndex={-1}
+              className="course-workspace-anchor"
+            >
+              <p className="managing-banner" role="status">
+                Managing: <strong>{selected.course_code}</strong> · {selected.course_name}
+              </p>
+              <CourseWorkspace
+                key={selected.id}
+                courseId={selected.id}
+                canManage
+                onChange={refresh}
+                onSessionExpired={onSessionExpired}
+              />
+            </div>
           )}
         </>
       ) : (
