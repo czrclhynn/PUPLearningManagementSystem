@@ -238,7 +238,8 @@ test("an administrator, instructor, and student complete a live academic workflo
     await screenshot(instructor, "02-instructor-review");
 
     await student.getByRole("button", { name: "My Grades", exact: true }).click();
-    await expect(student.getByText("90/100", { exact: true })).toBeVisible({ timeout: 30000 });
+    // My Grades shows scores from the gradebook API with two decimals.
+    await expect(student.getByText("90.00/100", { exact: true })).toBeVisible({ timeout: 30000 });
     await expect(student.getByText(feedback, { exact: true })).toBeVisible();
     await screenshot(student, "03-student-grade");
 
@@ -314,7 +315,13 @@ test("an administrator, instructor, and student complete a live academic workflo
         (
           await admin.request.put(`/api/admin/courses/${course.id}`, {
             headers,
-            data: { ...course, status: "Inactive" },
+            data: {
+              course_code: course.course_code,
+              course_name: course.course_name,
+              description: course.description,
+              instructor_id: course.instructor_id,
+              status: "Inactive",
+            },
           })
         ).ok(),
       ).toBe(true);
@@ -335,7 +342,7 @@ test("an administrator, instructor, and student complete a live academic workflo
           (
             await admin.request.put(`/api/admin/accounts/${user.id}`, {
               headers,
-              data: { ...user, status: "Inactive" },
+              data: { name: user.name, email: user.email, status: "Inactive" },
             })
           ).ok(),
         ).toBe(true);

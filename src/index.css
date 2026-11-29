@@ -9,6 +9,7 @@
 @import "./features/courses/courses.css";
 @import "./features/activities/activities.css";
 @import "./features/calendar/calendar.css";
+@import "./features/settings/settings.css";
 @import "./features/grades/grades.css";
 @import "./features/planner/planner.css";
 @import "./features/discussions/discussions.css";
@@ -17,5 +18,8 @@
 @import "./features/instructor/instructor.css";
 @import "./features/admin/admin.css";
 @import "./features/learning/learning.css";
+@import "./features/gradebook/gradebook.css";
+@import "./features/attendance/platform.css";
+@import "./features/help/help.css";
 @import "./styles/responsive.css";
 @import "./styles/theme.css";

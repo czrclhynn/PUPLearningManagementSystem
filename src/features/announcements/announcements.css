@@ -46,6 +46,38 @@
   line-height: 1.55;
   margin: 10px 0;
 }
+.announcement-composer {
+  padding: 18px;
+  margin-bottom: 14px;
+}
+.announcement-composer h2 {
+  font-size: 15px;
+  margin: 0;
+}
+.learning-form .announcement-check {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.learning-form .announcement-check input {
+  width: auto;
+}
+.announcement-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 8px;
+}
+.announcement-clamped {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.announcement-filters button[aria-pressed="true"] {
+  font-weight: 600;
+}
 .announcement-aside {
   padding: 19px;
   height: max-content;

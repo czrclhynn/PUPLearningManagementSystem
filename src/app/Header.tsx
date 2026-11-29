@@ -1,21 +1,13 @@
 import { useState } from "react";
-import {
-  ArrowRight,
-  Bell,
-  ChevronDown,
-  LogOut,
-  Menu,
-  Moon,
-  Search,
-  Settings,
-  Sun,
-  User,
-} from "lucide-react";
+import { ChevronDown, LogOut, Menu, Moon, Settings, Sun, User } from "lucide-react";
 import { initials, type Page } from "./navigation";
 import type { SessionUser } from "./api";
+import { GlobalSearch } from "./GlobalSearch";
+import { NotificationBell, type NavigateFn } from "./NotificationBell";
 
 export function Header({
   title,
+  page,
   onMenu,
   onNavigate,
   user,
@@ -25,15 +17,15 @@ export function Header({
   onThemeToggle,
 }: {
   title: string;
+  page: Page;
   onMenu: () => void;
-  onNavigate: (p: Page) => void;
+  onNavigate: NavigateFn;
   user: SessionUser;
   onLogout: () => void;
   signingOut: boolean;
   theme: "light" | "dark";
   onThemeToggle: () => void;
 }) {
-  const [notifications, setNotifications] = useState(false);
   const [profile, setProfile] = useState(false);
   return (
     <header className="topbar">
@@ -47,10 +39,7 @@ export function Header({
         </div>
       </div>
       <div className="topbar-actions">
-        <div className="global-search">
-          <Search size={18} />
-          <input placeholder="Search courses, materials..." />
-        </div>
+        <GlobalSearch role={user.role} onNavigate={onNavigate} />
         <button
           className="icon-btn theme-toggle"
           onClick={onThemeToggle}
@@ -59,45 +48,9 @@ export function Header({
         >
           {theme === "light" ? <Moon size={19} /> : <Sun size={19} />}
         </button>
+        <NotificationBell page={page} onNavigate={onNavigate} />
         <div className="relative">
-          <button
-            className="icon-btn notification-button"
-            aria-label="Notifications"
-            onClick={() => {
-              setNotifications(!notifications);
-              setProfile(false);
-            }}
-          >
-            <Bell size={20} />
-          </button>
-          {notifications && (
-            <div className="popover notification-popover">
-              <div className="popover-head">
-                <div>
-                  <strong>Notifications</strong>
-                  <span>No portal notifications</span>
-                </div>
-              </div>
-              <button
-                className="view-all"
-                onClick={() => {
-                  onNavigate("announcements");
-                  setNotifications(false);
-                }}
-              >
-                View announcements <ArrowRight size={15} />
-              </button>
-            </div>
-          )}
-        </div>
-        <div className="relative">
-          <button
-            className="profile-trigger"
-            onClick={() => {
-              setProfile(!profile);
-              setNotifications(false);
-            }}
-          >
+          <button className="profile-trigger" onClick={() => setProfile(!profile)}>
             <div className="avatar small">{initials(user.name)}</div>
             <span>
               <strong>{user.name}</strong>

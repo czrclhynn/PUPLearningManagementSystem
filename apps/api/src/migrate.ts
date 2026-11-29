@@ -1,4 +1,4 @@
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { createPool, loadDatabaseEnv, transaction } from "./database.js";
 
 loadDatabaseEnv();
@@ -44,14 +44,25 @@ try {
           throw new Error("Review existing Supabase Auth accounts before creating LMS accounts.");
       }
     }
-    for (const version of ["001_lms", "002_learning"]) {
+    const migrationsDir = new URL("../migrations/", import.meta.url);
+    const versions = readdirSync(migrationsDir)
+      .filter((file) => /^\d{3}_[a-z0-9_]+\.sql$/.test(file))
+      .sort()
+      .map((file) => file.slice(0, -".sql".length));
+    for (const version of versions) {
       if (applied.has(version)) {
         console.log(`Migration ${version} already applied.`);
         continue;
       }
-      await db.query(
-        readFileSync(new URL(`../migrations/${version}.sql`, import.meta.url), "utf8"),
-      );
+      await db.query(readFileSync(new URL(`${version}.sql`, migrationsDir), "utf8"));
+      const recorded = await db.query("SELECT 1 FROM lms.schema_migrations WHERE version = $1", [
+        version,
+      ]);
+      if (!recorded.rowCount) {
+        throw new Error(
+          `Migration ${version}.sql did not record its version in lms.schema_migrations.`,
+        );
+      }
       console.log(`Applied migration ${version}.`);
     }
   });

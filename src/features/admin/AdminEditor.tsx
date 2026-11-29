@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { X } from "lucide-react";
 import { api, ApiError, errorMessage } from "../../app/api";
-import type { AdminData, Editor, Status } from "./types";
+import type { AdminData, Editor, Status, Term } from "./types";
 
 export function AdminEditor({
   editor,
@@ -19,6 +19,21 @@ export function AdminEditor({
   const dialog = useRef<HTMLDialogElement>(null);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
+  const [terms, setTerms] = useState<Term[]>();
+  const currentTerm = terms?.find((term) => term.is_current);
+  const needsTerms = editor.kind === "course";
+  useEffect(() => {
+    if (!needsTerms) return;
+    const controller = new AbortController();
+    api<Term[]>("/admin/terms", { signal: controller.signal })
+      .then(setTerms)
+      .catch((failure: unknown) => {
+        if (controller.signal.aborted) return;
+        if (failure instanceof ApiError && failure.status === 401) onSessionExpired();
+        else setTerms([]);
+      });
+    return () => controller.abort();
+  }, [needsTerms, onSessionExpired]);
   useEffect(() => {
     const modal = dialog.current;
     modal?.showModal();
@@ -53,13 +68,15 @@ export function AdminEditor({
           onSaved(editor.account ? "Account updated." : "Account created.");
           break;
         }
-        case "course":
+        case "course": {
+          const { term_id: termId, ...rest } = fields;
           await api(`/admin/courses${editor.course ? `/${editor.course.id}` : ""}`, {
             method: editor.course ? "PUT" : "POST",
-            body: fields,
+            body: { ...rest, term_id: termId || null },
           });
           onSaved(editor.course ? "Course updated." : "Course created.");
           break;
+        }
         case "enrollment":
           await api("/admin/enrollments", { method: "POST", body: fields });
           onSaved("Student enrolled.");
@@ -162,6 +179,23 @@ export function AdminEditor({
             ))}
           </select>
         </label>
+        <label>
+          Term
+          <select
+            key={terms ? "loaded" : "loading"}
+            name="term_id"
+            aria-label="Term"
+            defaultValue={course ? (course.term_id ?? "") : (currentTerm?.id ?? "")}
+          >
+            <option value="">No term</option>
+            {terms?.map((term) => (
+              <option value={term.id} key={term.id}>
+                {term.name}
+                {term.is_current ? " (current)" : ""}
+              </option>
+            ))}
+          </select>
+        </label>
         <StatusField status={course?.status} />
       </>
     );
@@ -246,7 +280,7 @@ export function AdminEditor({
           <button type="button" className="btn secondary" onClick={onClose} disabled={saving}>
             Cancel
           </button>
-          <button className="btn primary" disabled={saving}>
+          <button className="btn primary" disabled={saving || (needsTerms && !terms)}>
             {saving ? "Saving…" : action}
           </button>
         </div>

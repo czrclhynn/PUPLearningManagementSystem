@@ -1,20 +1,40 @@
 import { Progress } from "../../components/ui/Progress";
-import { academicDate, gradeAverage } from "../learning/academic";
-import type { LearningCourse, StudentActivity } from "../learning/types";
+import { FeedStatus } from "../learning/FeedStatus";
+import { useLearning } from "../learning/useLearning";
+
+type CourseGrade = {
+  course_id: string;
+  course_code: string;
+  course_name: string;
+  categories: { name: string; weight_percent: string; percent: string | null }[];
+  course_percent: string | null;
+  rounded_percent: string | null;
+  grade_point: string | null;
+  grade_label: string | null;
+  items: {
+    activity_id: string;
+    title: string;
+    category: string | null;
+    max_points: string;
+    score: string | null;
+    feedback?: string | null;
+    submission_status: string | null;
+  }[];
+};
+
+const pct = (value: string | null) => (value === null ? "—" : `${value}%`);
 
 export function GradesPage({
   compact = false,
-  activities,
-  courses,
+  courseId,
+  onSessionExpired,
 }: {
   compact?: boolean;
-  activities: StudentActivity[];
-  courses: LearningCourse[];
+  courseId?: string;
+  onSessionExpired: () => void;
 }) {
-  const graded = activities.filter((item) => item.score !== null);
-  const average = (items: StudentActivity[]) =>
-    gradeAverage(items.map((item) => ({ submission: item, maxPoints: item.max_points })));
-  const overall = average(graded);
+  const { data, error, refresh } = useLearning<CourseGrade[]>("/gradebook/mine", onSessionExpired);
+  const courses = (data ?? []).filter((course) => !courseId || course.course_id === courseId);
   return (
     <div className={compact ? "embedded-page" : "page"}>
       {!compact && (
@@ -22,62 +42,67 @@ export function GradesPage({
           <div>
             <span className="eyebrow">PERFORMANCE</span>
             <h1>My Grades</h1>
-            <p>See the results and feedback from your instructors.</p>
+            <p>See your weighted course grades, scores and results.</p>
           </div>
         </div>
       )}
-      <div className="grade-overview">
-        <section className="grade-hero card">
-          <span>ACADEMIC PERFORMANCE</span>
-          <div>
-            <strong>{overall === null ? "—" : `${overall}%`}</strong>
-          </div>
-          <p>
-            {graded.length} graded {graded.length === 1 ? "activity" : "activities"}
-          </p>
-        </section>
-        <section className="card grade-bars">
-          <div className="section-head">
-            <div>
-              <h2>Course performance</h2>
-              <p>Points earned as a share of graded points</p>
-            </div>
-          </div>
-          {courses.map((course) => {
-            const percent = average(graded.filter((item) => item.course_id === course.id));
-            return (
-              <div className="grade-bar" key={course.id}>
-                <span>{course.course_code}</span>
-                <Progress value={percent ?? 0} />
-                <strong>{percent === null ? "—" : `${percent}%`}</strong>
+      {!data ? (
+        <FeedStatus error={error} refresh={refresh} />
+      ) : (
+        <div className="student-grade-list">
+          {!courses.length && (
+            <section className="card learning-panel">
+              <p>No grades have been posted yet.</p>
+            </section>
+          )}
+          {courses.map((course) => (
+            <section className="card gradebook learning-panel" key={course.course_id}>
+              <div className="student-grade-head">
+                <div>
+                  <span className="eyebrow">{course.course_code}</span>
+                  <h2>{course.course_name}</h2>
+                </div>
+                <div>
+                  <strong>{pct(course.rounded_percent ?? course.course_percent)}</strong>
+                  <p>
+                    {course.grade_point
+                      ? `PUP grade ${course.grade_point}${course.grade_label ? ` · ${course.grade_label}` : ""}`
+                      : "No grade yet"}
+                  </p>
+                </div>
               </div>
-            );
-          })}
-          {!courses.length && <p>No active courses.</p>}
-        </section>
-      </div>
-      <section className="card gradebook">
-        <div className="section-head">
-          <div>
-            <h2>Detailed gradebook</h2>
-            <p>Scores and instructor feedback</p>
-          </div>
+              <h3>Category breakdown</h3>
+              {!course.categories.length && <p>No grade categories have been set up.</p>}
+              {course.categories.map((category) => (
+                <div className="grade-bar" key={category.name}>
+                  <span>
+                    {category.name} ({category.weight_percent}%)
+                  </span>
+                  <Progress value={Number(category.percent ?? 0)} />
+                  <strong>{pct(category.percent)}</strong>
+                </div>
+              ))}
+              <h3>Activities</h3>
+              {!course.items.length && <p>No activities in this course yet.</p>}
+              {course.items.map((item) => (
+                <div className="learning-row" key={item.activity_id}>
+                  <div>
+                    <strong>{item.title}</strong>
+                    <p>
+                      {item.category ?? "Uncategorized"}
+                      {item.submission_status && ` · ${item.submission_status}`}
+                    </p>
+                    {item.feedback && <p className="grade-feedback">{item.feedback}</p>}
+                  </div>
+                  <strong>
+                    {item.score ?? "—"}/{item.max_points}
+                  </strong>
+                </div>
+              ))}
+            </section>
+          ))}
         </div>
-        {!graded.length && <p>No grades have been posted yet.</p>}
-        {graded.map((item) => (
-          <div className="learning-row" key={item.id}>
-            <div>
-              <strong>{item.title}</strong>
-              <p>{courses.find((course) => course.id === item.course_id)?.course_name}</p>
-              <p className="learning-text">{item.feedback || "No written feedback."}</p>
-              <p>Graded {academicDate(item.graded_at)}</p>
-            </div>
-            <strong>
-              {item.score}/{item.max_points}
-            </strong>
-          </div>
-        ))}
-      </section>
+      )}
     </div>
   );
 }

@@ -7,7 +7,11 @@ export type LearningCourse = {
   instructor_name: string;
   description: string;
   status: RecordStatus;
+  term_id?: string | null;
+  term_name?: string | null;
 };
+
+export type SubmissionType = "text" | "file" | "both";
 
 export type Activity = {
   id: string;
@@ -19,9 +23,27 @@ export type Activity = {
   material_url: string | null;
   created_at: string;
   status: RecordStatus;
+  submission_type: SubmissionType;
+  kind?: "assignment" | "quiz";
+  time_limit_minutes?: number | null;
+  attempts_allowed?: number;
+  category_id?: string | null;
+  category_name?: string | null;
+};
+
+export type SubmissionVersion = {
+  version_no: number;
+  submitted_at: string;
+  has_file: boolean;
+  file_name: string | null;
+  return_comment: string | null;
 };
 
 export type Submission = {
+  returned_at?: string | null;
+  return_comment?: string | null;
+  revision_due_at?: string | null;
+  revision_count?: number;
   submission_id: string | null;
   submission_content: string | null;
   submitted_at: string | null;
@@ -29,6 +51,10 @@ export type Submission = {
   score: number | null;
   feedback: string | null;
   graded_at: string | null;
+  file_name: string | null;
+  file_size: number | null;
+  file_type: string | null;
+  has_file: boolean;
 };
 
 export type StudentActivity = Activity & Submission;
@@ -42,6 +68,7 @@ export type StaffSubmission = Submission & {
   activity_id: string;
   student_id: string;
   graded_by: string | null;
+  versions?: SubmissionVersion[];
 };
 export type StaffCourse = {
   course: LearningCourse;

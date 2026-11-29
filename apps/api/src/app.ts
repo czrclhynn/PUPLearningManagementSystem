@@ -1,15 +1,32 @@
 import Fastify from "fastify";
 import type { Pool } from "pg";
+import { registerAccount } from "./modules/account.js";
 import { registerAdmin } from "./modules/admin.js";
+import { registerAnnouncements } from "./modules/announcements.js";
 import { registerAuth, reject } from "./modules/auth.js";
+import { registerCalendar } from "./modules/calendar.js";
+import { registerDiscussions } from "./modules/discussions.js";
 import { registerHealthRoutes } from "./modules/health/routes.js";
 import { registerLearning } from "./modules/learning.js";
+import { registerNotes } from "./modules/notes.js";
+import { registerPlanner } from "./modules/planner.js";
+import { registerAnalytics } from "./modules/analytics.js";
+import { registerAttendance } from "./modules/attendance.js";
+import { registerGradebook } from "./modules/gradebook.js";
+import { registerNotifications } from "./modules/notifications.js";
+import { registerPasswordReset } from "./modules/passwordReset.js";
+import { registerQuizzes } from "./modules/quizzes.js";
+import { registerSearch } from "./modules/search.js";
+import { registerTerms } from "./modules/terms.js";
 
-export function createApp(pool?: Pool, secureCookie = false) {
+export function createApp(pool?: Pool, secureCookie = false, trustProxy: boolean | string = false) {
   const app = Fastify({
     logger: false,
+    trustProxy,
     bodyLimit: 32768,
-    ajv: { customOptions: { coerceTypes: false } },
+    // removeAdditional: false makes additionalProperties: false reject unknown fields with 400
+    // instead of silently stripping them.
+    ajv: { customOptions: { coerceTypes: false, removeAdditional: false } },
   });
   app.register(registerHealthRoutes);
   if (pool) {
@@ -24,17 +41,40 @@ export function createApp(pool?: Pool, secureCookie = false) {
             return reject(reply, 403, "Request could not be verified.");
         });
         api.get("/health/database", async (_request, reply) => {
-          const { rows } = await pool.query(`
-          SELECT ssl, to_regclass('lms.users') IS NOT NULL AS migrated
-          FROM pg_stat_ssl WHERE pid = pg_backend_pid()
-        `);
-          return rows[0]?.migrated
-            ? { status: "ok", ssl: rows[0].ssl }
-            : reject(reply, 503, "Database migration is required.");
+          // Report TLS for this API's own connection. pg_stat_ssl describes the
+          // server-side hop, which is unencrypted behind the Supabase pooler.
+          const client = await pool.connect();
+          try {
+            const { rows } = await client.query(
+              "SELECT to_regclass('lms.users') IS NOT NULL AS migrated",
+            );
+            const stream = (
+              client as unknown as { connection?: { stream?: { encrypted?: boolean } } }
+            ).connection?.stream;
+            return rows[0]?.migrated
+              ? { status: "ok", ssl: stream?.encrypted === true }
+              : reject(reply, 503, "Database migration is required.");
+          } finally {
+            client.release();
+          }
         });
         registerAuth(api, pool, secureCookie);
         registerAdmin(api, pool);
         registerLearning(api, pool);
+        registerAnnouncements(api, pool);
+        registerCalendar(api, pool);
+        registerAccount(api, pool);
+        registerNotes(api, pool);
+        registerPlanner(api, pool);
+        registerDiscussions(api, pool);
+        registerGradebook(api, pool);
+        registerQuizzes(api, pool);
+        registerPasswordReset(api, pool);
+        registerNotifications(api, pool);
+        registerSearch(api, pool);
+        registerAttendance(api, pool);
+        registerAnalytics(api, pool);
+        registerTerms(api, pool);
       },
       { prefix: "/api" },
     );

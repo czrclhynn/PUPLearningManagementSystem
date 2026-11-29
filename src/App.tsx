@@ -4,13 +4,22 @@ import { pageForRole, titles, workspace } from "./app/navigation";
 import { api, ApiError, errorMessage, type SessionUser } from "./app/api";
 import { Sidebar } from "./app/Sidebar";
 import { Header } from "./app/Header";
+import { HelpPage } from "./features/help/HelpPage";
 import { EmptyPage } from "./components/ui/EmptyPage";
+import { Toaster } from "./components/ui/Toast";
+import { MaterialsPage } from "./features/materials/MaterialsPage";
 import { Login } from "./features/auth/Login";
+import { ResetPassword } from "./features/auth/ResetPassword";
+import { AttendancePage } from "./features/attendance/AttendancePage";
+import { MyAttendancePage } from "./features/attendance/MyAttendancePage";
+import { AnalyticsPage } from "./features/analytics/AnalyticsPage";
 import { Dashboard } from "./features/dashboard/Dashboard";
 import { CoursesPage } from "./features/courses/CoursesPage";
 import { CoursePage } from "./features/courses/CoursePage";
 import { ActivitiesPage } from "./features/activities/ActivitiesPage";
 import { CalendarPage } from "./features/calendar/CalendarPage";
+import { SettingsPage } from "./features/settings/SettingsPage";
+import { GradebookPage } from "./features/gradebook/GradebookPage";
 import { GradesPage } from "./features/grades/GradesPage";
 import { PlannerPage } from "./features/planner/PlannerPage";
 import { DiscussionsPage } from "./features/discussions/DiscussionsPage";
@@ -29,10 +38,14 @@ function pageFromUrl(): Page {
   return Object.prototype.hasOwnProperty.call(titles, segment) ? (segment as Page) : "dashboard";
 }
 const courseParam = (key: string) => new URLSearchParams(window.location.search).get(key) ?? "";
+const isResetUrl = () =>
+  window.location.pathname.slice(base.length).replace(/\/$/, "") === "reset-password";
 const courseTabs = ["overview", "materials", "activities", "grades"];
 
 export default function App() {
   const [user, setUser] = useState<SessionUser | null>();
+  const [resetting, setResetting] = useState(isResetUrl);
+  const [resetToken] = useState(() => courseParam("token"));
   const [sessionError, setSessionError] = useState("");
   const [signingOut, setSigningOut] = useState(false);
   const [requestedPage, setPage] = useState(pageFromUrl);
@@ -76,6 +89,19 @@ export default function App() {
     }
   }, [user, page, requestedPage]);
 
+  const [termName, setTermName] = useState("");
+  const signedInId = user?.id;
+  useEffect(() => {
+    if (!signedInId) return;
+    const controller = new AbortController();
+    api<{ name: string } | null>("/terms/current", { signal: controller.signal })
+      .then((term) => setTermName(term?.name ?? ""))
+      .catch(() => {
+        if (!controller.signal.aborted) setTermName("");
+      });
+    return () => controller.abort();
+  }, [signedInId]);
+
   const navigate = (next: Page, tab = "overview", id = "") => {
     if (!user || pageForRole(user.role, next) !== next) return;
     const search = next === "course" ? `?${new URLSearchParams({ id, tab })}` : "";
@@ -98,7 +124,7 @@ export default function App() {
   }, []);
   const studentPage =
     user?.role === "Student" &&
-    ["dashboard", "courses", "course", "activities", "grades"].includes(page);
+    ["dashboard", "courses", "course", "materials", "activities", "grades"].includes(page);
   const learning = useLearning<StudentLearning>(
     studentPage ? "/learning/" : null,
     endSession,
@@ -117,6 +143,16 @@ export default function App() {
       setSigningOut(false);
     }
   }
+  if (resetting && !user)
+    return (
+      <ResetPassword
+        token={resetToken}
+        onDone={() => {
+          setResetting(false);
+          window.history.replaceState(null, "", base);
+        }}
+      />
+    );
   if (user === undefined)
     return (
       <main className="page" role="status">
@@ -186,33 +222,68 @@ export default function App() {
           onSessionExpired={endSession}
         />
       );
-    if (page === "calendar") return <CalendarPage />;
-    if (page === "grades")
-      return <GradesPage courses={data.courses} activities={data.activities} />;
-    if (page === "planner") return <PlannerPage />;
-    if (page === "discussions") return <DiscussionsPage />;
-    if (page === "notes") return <NotesPage />;
-    if (page === "announcements") return <AnnouncementsPage />;
+    if (page === "materials")
+      return (
+        <MaterialsPage
+          courses={data.courses}
+          activities={data.activities}
+          openCourse={openCourse}
+        />
+      );
+    if (page === "calendar")
+      return (
+        <CalendarPage
+          onSessionExpired={endSession}
+          onOpenDeadline={(item) => {
+            if (user.role === "Instructor") navigate("instructor", "courses");
+            else if (item.course_id) openCourse(item.course_id, "activities");
+            else navigate("activities");
+          }}
+        />
+      );
+    if (page === "gradebook") return <GradebookPage onSessionExpired={endSession} />;
+    if (page === "grades") return <GradesPage onSessionExpired={endSession} />;
+    if (page === "planner")
+      return (
+        <PlannerPage
+          role={user.role}
+          onSessionExpired={endSession}
+          onOpenCourse={(id) => openCourse(id, "activities")}
+        />
+      );
+    if (page === "discussions")
+      return <DiscussionsPage role={user.role} onSessionExpired={endSession} />;
+    if (page === "notes") return <NotesPage onSessionExpired={endSession} />;
+    if (page === "attendance")
+      return user.role === "Student" ? (
+        <MyAttendancePage onSessionExpired={endSession} />
+      ) : (
+        <AttendancePage role={user.role} onSessionExpired={endSession} />
+      );
+    if (page === "analytics")
+      return <AnalyticsPage role={user.role} onSessionExpired={endSession} />;
+    if (page === "announcements")
+      return <AnnouncementsPage role={user.role} onSessionExpired={endSession} />;
     if (page === "instructor")
-      return <InstructorDashboard name={user.name} onSessionExpired={endSession} />;
+      return (
+        <InstructorDashboard
+          name={user.name}
+          onSessionExpired={endSession}
+          focusCourses={courseTab === "courses"}
+        />
+      );
     if (page === "admin") return <AdminDashboard onSessionExpired={endSession} />;
     if (page === "settings")
       return (
-        <div className="page">
-          <EmptyPage
-            title="Account settings"
-            copy="Manage your profile, privacy, accessibility, and notification preferences."
-          />
-        </div>
-      );
-    return (
-      <div className="page">
-        <EmptyPage
-          title="Help & Support"
-          copy="Browse student guides or contact the university learning support team."
+        <SettingsPage
+          user={user}
+          theme={theme}
+          onThemeChange={setTheme}
+          onUserChange={setUser}
+          onSessionExpired={endSession}
         />
-      </div>
-    );
+      );
+    return <HelpPage role={user.role} />;
   })();
   return (
     <div className="app-shell">
@@ -223,6 +294,7 @@ export default function App() {
             .length
         }
         page={page}
+        tab={courseTab}
         onNavigate={navigate}
         open={sidebar}
         onClose={() => setSidebar(false)}
@@ -232,6 +304,7 @@ export default function App() {
       <div className={`app-main ${sidebarCollapsed ? "sidebar-collapsed" : ""}`}>
         <Header
           title={titles[page]}
+          page={page}
           onMenu={() => setSidebar(true)}
           onNavigate={navigate}
           user={user}
@@ -245,15 +318,19 @@ export default function App() {
             {sessionError}
           </p>
         )}
-        {["calendar", "planner", "discussions", "notes", "announcements"].includes(page) && (
-          <p className="page admin-message">Preview · This section includes sample content.</p>
-        )}
         {content}
         <footer className="app-footer">
-          <span>PUP Learning Portal · Academic Year 2024–2025</span>
+          <span>PUP Learning Portal · {termName || `Academic Year ${academicYear()}`}</span>
           <span>Privacy · Accessibility · Support</span>
         </footer>
       </div>
+      <Toaster />
     </div>
   );
+}
+
+/** The Philippine academic year starts in August. */
+function academicYear(today = new Date()) {
+  const start = today.getMonth() >= 7 ? today.getFullYear() : today.getFullYear() - 1;
+  return `${start}–${start + 1}`;
 }

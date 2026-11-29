@@ -8,7 +8,6 @@ export function EmptyPage({ title, copy }: { title: string; copy: string }) {
       </div>
       <h2>{title}</h2>
       <p>{copy}</p>
-      <button className="btn primary">Update preferences</button>
     </div>
   );
 }

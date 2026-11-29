@@ -10,7 +10,10 @@ import siteConfiguration from "./.figma/make/site.json";
 export default defineConfig(({ mode }) => {
   // .figma/make/deploy-preview passes `--mode development` for cached-preview builds.
   const emitSourcemaps = mode === "development";
-  const proxy = { "/api": `http://127.0.0.1:${process.env.API_PORT || "3001"}` };
+  // xfwd adds X-Forwarded-For so the API's per-IP rate limits see the real client address.
+  const proxy = {
+    "/api": { target: `http://127.0.0.1:${process.env.API_PORT || "3001"}`, xfwd: true },
+  };
 
   return {
     base: process.env.FIGMA_PUBLIC_URL ? `${process.env.FIGMA_PUBLIC_URL}/` : "/",

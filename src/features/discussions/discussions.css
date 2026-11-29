@@ -59,6 +59,20 @@
   padding-top: 11px;
   gap: 16px;
 }
+.discussion-footer span {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 9px;
+  color: #777;
+}
+.discussion-card > h1 {
+  font-size: 18px;
+  margin: 15px 0 7px;
+}
+.discussion-card .announcement-actions {
+  margin-top: 12px;
+}
 .discussion-footer button {
   border: 0;
   background: white;

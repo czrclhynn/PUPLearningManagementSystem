@@ -1,29 +1,24 @@
 import { useCallback, useEffect, useState } from "react";
-import {
-  Activity,
-  BookOpen,
-  GraduationCap,
-  Grid2X2,
-  MoreHorizontal,
-  Plus,
-  Search,
-  ShieldCheck,
-  Users,
-} from "lucide-react";
+import { Activity, BookOpen, GraduationCap, Grid2X2, Plus, ShieldCheck, Users } from "lucide-react";
 import { api, ApiError, errorMessage } from "../../app/api";
-import { initials } from "../../app/navigation";
 import { Badge } from "../../components/ui/Badge";
 import { Progress } from "../../components/ui/Progress";
 import { StatCard } from "../../components/ui/StatCard";
+import { toast } from "../../components/ui/Toast";
 import { CourseWorkspace } from "../learning/CourseWorkspace";
 import { AdminEditor } from "./AdminEditor";
-import type { AdminData, Editor, Status } from "./types";
+import { AccountsList, CoursesList, EnrollmentsList } from "./AdminLists";
+import { AdminImport } from "./AdminImport";
+import { AdminTerms } from "./AdminTerms";
+import type { AdminData, Editor, Term } from "./types";
 
 const tabs = [
   "Overview",
   "User Management",
   "Course Management",
   "Enrollments",
+  "Terms",
+  "Bulk import",
   "Academic Progress",
   "System Activity",
 ] as const;
@@ -40,14 +35,35 @@ export function AdminDashboard({ onSessionExpired }: { onSessionExpired: () => v
   const [section, setSection] = useState<(typeof tabs)[number]>("Overview");
   const [data, setData] = useState<AdminData>();
   const [error, setError] = useState("");
-  const [notice, setNotice] = useState("");
+  const [showInactive, setShowInactive] = useState(false);
   const [loading, setLoading] = useState(true);
   const [editor, setEditor] = useState<Editor>();
-  const [search, setSearch] = useState("");
-  const [role, setRole] = useState("");
   const [courseFilter, setCourseFilter] = useState("");
-  const [studentFilter, setStudentFilter] = useState("");
   const [academicCourseId, setAcademicCourseId] = useState("");
+  const [version, setVersion] = useState(0);
+  const [terms, setTerms] = useState<Term[]>();
+  const [termsLoading, setTermsLoading] = useState(true);
+  const [termsError, setTermsError] = useState("");
+  const [termsTry, setTermsTry] = useState(0);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    api<Term[]>("/admin/terms", { signal: controller.signal })
+      .then((list) => {
+        if (controller.signal.aborted) return;
+        setTerms(list);
+        setTermsError("");
+      })
+      .catch((failure: unknown) => {
+        if (controller.signal.aborted) return;
+        if (failure instanceof ApiError && failure.status === 401) onSessionExpired();
+        else setTermsError(errorMessage(failure));
+      })
+      .finally(() => {
+        if (!controller.signal.aborted) setTermsLoading(false);
+      });
+    return () => controller.abort();
+  }, [version, termsTry, onSessionExpired]);
 
   const reload = useCallback(
     (signal?: AbortSignal) => {
@@ -79,7 +95,9 @@ export function AdminDashboard({ onSessionExpired }: { onSessionExpired: () => v
     if (section !== "User Management" || loading) return;
     const controller = new AbortController();
     const refreshVisible = () => {
-      if (!document.hidden) void reload(controller.signal);
+      if (document.hidden) return;
+      void reload(controller.signal);
+      setVersion((value) => value + 1);
     };
     const timer = window.setInterval(refreshVisible, 15000);
     document.addEventListener("visibilitychange", refreshVisible);
@@ -92,18 +110,21 @@ export function AdminDashboard({ onSessionExpired }: { onSessionExpired: () => v
 
   function saved(message: string) {
     setEditor(undefined);
-    setNotice(message);
+    toast(message);
+    setVersion((value) => value + 1);
     setLoading(true);
     void reload();
   }
 
-  const shownAccounts =
-    data?.accounts.filter(
-      (account) =>
-        (!role || role === account.role) &&
-        `${account.name} ${account.email}`.toLowerCase().includes(search.trim().toLowerCase()),
-    ) ?? [];
-  const students = data?.accounts.filter((account) => account.role === "Student") ?? [];
+  const listProps = {
+    data: data as AdminData,
+    showInactive,
+    refreshKey: version,
+    busy: loading,
+    onEdit: setEditor,
+    onSessionExpired,
+    inactiveToggle: <InactiveToggle checked={showInactive} onChange={setShowInactive} />,
+  };
   const instructorsAwaitingReview =
     data?.accounts.filter((account) => account.instructor_approval === "Pending") ?? [];
   const academicCourse =
@@ -131,12 +152,6 @@ export function AdminDashboard({ onSessionExpired }: { onSessionExpired: () => v
       }
     }
   }
-  const shownEnrollments =
-    data?.enrollments.filter(
-      (item) =>
-        (!courseFilter || item.course_id === courseFilter) &&
-        (!studentFilter || item.student_id === studentFilter),
-    ) ?? [];
 
   return (
     <div className="page">
@@ -177,11 +192,6 @@ export function AdminDashboard({ onSessionExpired }: { onSessionExpired: () => v
       {loading && (
         <p className="admin-message" role="status">
           Loading administrator data…
-        </p>
-      )}
-      {notice && (
-        <p className="admin-message" role="status">
-          {notice}
         </p>
       )}
       {error && (
@@ -246,53 +256,7 @@ export function AdminDashboard({ onSessionExpired }: { onSessionExpired: () => v
               ))}
             </section>
           )}
-          <div className="toolbar">
-            <div className="search-field">
-              <Search size={17} />
-              <input
-                aria-label="Search name or email"
-                placeholder="Search name or email..."
-                value={search}
-                onChange={(event) => setSearch(event.target.value)}
-              />
-            </div>
-            <select
-              aria-label="Filter by role"
-              value={role}
-              onChange={(event) => setRole(event.target.value)}
-            >
-              <option value="">All roles</option>
-              <option value="Student">Students</option>
-              <option value="Instructor">Instructors</option>
-              <option value="Administrator">Administrators</option>
-            </select>
-          </div>
-          {shownAccounts.map((account) => (
-            <div className="user-row admin-record" key={account.id}>
-              <div className="avatar small">{initials(account.name)}</div>
-              <span>
-                <strong>{account.name}</strong>
-                <small>{account.email}</small>
-              </span>
-              <span>{account.role}</span>
-              {account.instructor_approval && account.instructor_approval !== "Approved" ? (
-                <Badge tone="neutral">{account.instructor_approval}</Badge>
-              ) : (
-                <StatusBadge status={account.status} />
-              )}
-              {(account.role === "Student" || account.instructor_approval === "Approved") && (
-                <button
-                  className="icon-btn admin-edit"
-                  aria-label={`Edit account ${account.name}`}
-                  disabled={loading}
-                  onClick={() => setEditor({ kind: "account", account })}
-                >
-                  <MoreHorizontal size={18} />
-                </button>
-              )}
-            </div>
-          ))}
-          {!shownAccounts.length && <p className="admin-message">No matching accounts.</p>}
+          <AccountsList {...listProps} />
         </section>
       )}
       {data && section === "Course Management" && (
@@ -313,33 +277,7 @@ export function AdminDashboard({ onSessionExpired }: { onSessionExpired: () => v
           {!data.stats.active_instructors && (
             <p className="admin-message">Add or activate an instructor to create a course.</p>
           )}
-          {data.courses.map((course) => (
-            <div className="user-row admin-record" key={course.id}>
-              <div className="avatar small">
-                <BookOpen size={17} />
-              </div>
-              <span>
-                <strong>
-                  {course.course_code} · {course.course_name}
-                </strong>
-                <small>{course.description}</small>
-              </span>
-              <span>
-                Instructor: {course.instructor_name}
-                {course.instructor_status === "Inactive" && " (Inactive)"}
-              </span>
-              <StatusBadge status={course.status} />
-              <button
-                className="icon-btn admin-edit"
-                aria-label={`Edit course ${course.course_code}`}
-                disabled={loading}
-                onClick={() => setEditor({ kind: "course", course })}
-              >
-                <MoreHorizontal size={18} />
-              </button>
-            </div>
-          ))}
-          {!data.courses.length && <p className="admin-message">No courses yet.</p>}
+          <CoursesList {...listProps} terms={terms ?? []} />
         </section>
       )}
       {data && section === "Enrollments" && (
@@ -355,11 +293,7 @@ export function AdminDashboard({ onSessionExpired }: { onSessionExpired: () => v
               onClick={() =>
                 setEditor({
                   kind: "enrollment",
-                  studentId: students.some(
-                    (student) => student.id === studentFilter && student.status === "Active",
-                  )
-                    ? studentFilter
-                    : "",
+                  studentId: "",
                   courseId: data.courses.some(
                     (course) => course.id === courseFilter && course.status === "Active",
                   )
@@ -371,59 +305,31 @@ export function AdminDashboard({ onSessionExpired }: { onSessionExpired: () => v
               <Plus size={16} /> Enroll student
             </button>
           </div>
-          <div className="toolbar">
-            <select
-              aria-label="Filter by course"
-              value={courseFilter}
-              onChange={(event) => setCourseFilter(event.target.value)}
-            >
-              <option value="">All courses</option>
-              {data.courses.map((course) => (
-                <option value={course.id} key={course.id}>
-                  {course.course_code} · {course.course_name}
-                </option>
-              ))}
-            </select>
-            <select
-              aria-label="Filter by student"
-              value={studentFilter}
-              onChange={(event) => setStudentFilter(event.target.value)}
-            >
-              <option value="">All students</option>
-              {students.map((student) => (
-                <option value={student.id} key={student.id}>
-                  {student.name} · {student.email}
-                </option>
-              ))}
-            </select>
-          </div>
-          {shownEnrollments.map((enrollment) => (
-            <div className="user-row admin-record" key={enrollment.id}>
-              <div className="avatar small">{initials(enrollment.student_name)}</div>
-              <span>
-                <strong>{enrollment.student_name}</strong>
-                <small>
-                  {new Date(enrollment.enrollment_date).toLocaleDateString()}
-                  {enrollment.student_status === "Inactive" && " · Inactive account"}
-                </small>
-              </span>
-              <span>
-                {enrollment.course_code} · {enrollment.course_name}
-                {enrollment.course_status === "Inactive" && " (Inactive course)"}
-              </span>
-              <StatusBadge status={enrollment.status} />
-              <button
-                className="icon-btn admin-edit"
-                aria-label={`Manage enrollment for ${enrollment.student_name} in ${enrollment.course_code}`}
-                disabled={loading}
-                onClick={() => setEditor({ kind: "enrollmentStatus", enrollment })}
-              >
-                <MoreHorizontal size={18} />
-              </button>
-            </div>
-          ))}
-          {!shownEnrollments.length && <p className="admin-message">No matching enrollments.</p>}
+          <EnrollmentsList {...listProps} courseId={courseFilter} onCourseId={setCourseFilter} />
         </section>
+      )}
+      {data && section === "Terms" && (
+        <AdminTerms
+          terms={terms}
+          loading={termsLoading}
+          error={termsError}
+          onChanged={() => setVersion((value) => value + 1)}
+          onRetry={() => {
+            setTermsLoading(true);
+            setTermsTry((value) => value + 1);
+          }}
+          onSessionExpired={onSessionExpired}
+        />
+      )}
+      {data && section === "Bulk import" && (
+        <AdminImport
+          onImported={() => {
+            setVersion((value) => value + 1);
+            setLoading(true);
+            void reload();
+          }}
+          onSessionExpired={onSessionExpired}
+        />
       )}
       {data && section === "Academic Progress" && (
         <div className="learning-workspace">
@@ -483,8 +389,23 @@ export function AdminDashboard({ onSessionExpired }: { onSessionExpired: () => v
   );
 }
 
-function StatusBadge({ status }: { status: Status }) {
-  return <Badge tone={status === "Active" ? "submitted" : "neutral"}>{status}</Badge>;
+function InactiveToggle({
+  checked,
+  onChange,
+}: {
+  checked: boolean;
+  onChange: (value: boolean) => void;
+}) {
+  return (
+    <label className="check-label inactive-toggle">
+      <input
+        type="checkbox"
+        checked={checked}
+        onChange={(event) => onChange(event.target.checked)}
+      />
+      <span>Show inactive records</span>
+    </label>
+  );
 }
 
 function AdminOverview({

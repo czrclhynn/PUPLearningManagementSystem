@@ -13,10 +13,12 @@
   },
   "dependencies": {
     "fastify": "^5.12.8",
+    "nodemailer": "^7.0.13",
     "pg": "^8.23.1"
   },
   "devDependencies": {
     "@types/node": "^22.19.17",
+    "@types/nodemailer": "^8.0.2",
     "@types/pg": "^8.23.1",
     "tsx": "^4.23.15",
     "typescript": "^5.9.3"
