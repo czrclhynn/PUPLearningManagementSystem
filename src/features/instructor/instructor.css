@@ -192,3 +192,16 @@
 .small-zone {
   height: 110px !important;
 }
+
+.course-workspace-anchor {
+  scroll-margin-top: 16px;
+  outline: none;
+}
+.managing-banner {
+  margin: 0 0 12px;
+  padding: 10px 16px;
+  border-left: 4px solid var(--gold);
+  background: var(--maroon-soft);
+  border-radius: 8px;
+  color: var(--maroon-dark);
+}
