@@ -1,59 +1,108 @@
-# PUP Learning Management System
+<div align="center">
 
-A learning portal for Polytechnic University of the Philippines (PUP), built with React, TypeScript, Fastify, and PostgreSQL.
+<img src="public/favicon.svg" alt="PUP Learning Portal logo" width="96" height="96" />
 
-## Current status
+# PUP Learning Portal
 
-Fastify authenticates users against PostgreSQL and sends each user to their assigned workspace. The administrator dashboard reads PostgreSQL counts, accounts, courses, instructor assignments, and enrollments. Account, course, and enrollment deactivation preserves academic records.
+**Learning built around your academic journey.**
 
-Instructors can request access from the sign-in page. Administrators review requests in **User Management**, assign approved instructors to courses, and enroll students. Instructors manage activities and review and grade text submissions. Students see enrolled courses, activity deadlines, their responses, and instructor feedback. **Academic Progress** gives administrators a read-only view of rosters, activities, submissions, and grades. Activities support optional HTTPS learning-material links.
+A learning management system for the Polytechnic University of the Philippines that puts courses, deadlines, grades and the campus community in one place.
 
-Learning views refresh after successful writes, when their browser tab becomes visible, and every 15 seconds while visible. Calendar, planner, discussions, and announcements include preview content. Account settings and help pages are placeholders.
+![React](https://img.shields.io/badge/React-19-800000?style=flat-square&logo=react&logoColor=white)
+![TypeScript](https://img.shields.io/badge/TypeScript-5-800000?style=flat-square&logo=typescript&logoColor=white)
+![Fastify](https://img.shields.io/badge/Fastify-5-800000?style=flat-square&logo=fastify&logoColor=white)
+![PostgreSQL](https://img.shields.io/badge/PostgreSQL-Supabase-800000?style=flat-square&logo=postgresql&logoColor=white)
+![Tested with Vitest and Playwright](https://img.shields.io/badge/tested-Vitest%20%7C%20Playwright-d9a441?style=flat-square)
 
-## Included screens
+[Features](#features) · [Tech stack](#tech-stack) · [Getting started](#getting-started) · [Testing](#testing) · [Project structure](#project-structure) · [Documentation](#documentation)
 
-- Student dashboard, course catalog, and course details
-- Activities, calendar, grades, and study planner
-- Discussions, notes, and announcements
-- Instructor and administrator dashboards
-- Responsive navigation and light/dark themes
+</div>
+
+---
+
+## About
+
+PUP Learning Portal gives each person a workspace that fits their role. **Students** follow their courses and deadlines. **Instructors** run their classes from activity to final grade. **Administrators** manage accounts, terms and enrollments across the university.
+
+The portal uses the PUP grading scale (1.00 to 5.00) and weighted grade categories, and it keeps academic records intact. Deactivating an account, course or enrollment hides it without deleting its history.
+
+## Highlights
+
+- **Role-based workspaces** for students, instructors and administrators, enforced on the server
+- **End-to-end coursework:** publish, submit, grade, return for revision and export
+- **PUP grade computation** from weighted categories (Activities 40%, Quizzes 30%, Exams 30% by default)
+- **Quizzes** that grade multiple-choice and true/false questions automatically and send short answers to the instructor
+- **Notifications** in the app and by email for new activities, grades, announcements and returned work
+- **Responsive design** in PUP maroon and gold, with light and dark themes
+
+## Features
+
+### For students
+
+- Dashboard with upcoming deadlines, recent grades and announcements
+- Course pages with activities and learning materials
+- Text and file submissions (PDF, DOCX, ZIP or images, up to 20 MB)
+- Quizzes, instructor feedback, and a grades view on the PUP scale
+- Academic calendar, study planner, personal notes and class discussions
+
+### For instructors
+
+- Assignments and quizzes with deadlines, materials and submission types
+- A review queue for grading, feedback and returning work for revision
+- A gradebook with weighted categories, computed course grades and CSV export
+- Attendance tracking and per-activity analytics (submission rate, average score)
+- Course announcements and moderation tools for discussions
+
+### For administrators
+
+- Accounts, including approval of instructor access requests
+- Courses, academic terms, instructor assignments and enrollments
+- Bulk import of students and enrollments from CSV
+- A read-only **Academic Progress** view of rosters, submissions and grades
+
+### Across the platform
+
+- Global search across courses, activities, materials and announcements
+- Self-service password reset by email
+- Account settings for profile, password and theme
 
 ## Tech stack
 
-- **Frontend:** React 19, TypeScript, Vite 8, Tailwind CSS 4, and Lucide icons
-- **API:** Fastify 5 and TypeScript
-- **Tooling:** pnpm workspaces, ESLint, and Oxfmt
-- **Testing:** Vitest, React Testing Library, and Playwright
+| Layer | Technology |
+| --- | --- |
+| Frontend | React 19, TypeScript, Vite 8, Tailwind CSS 4, Lucide icons |
+| API | Fastify 5, TypeScript, Node.js 22 |
+| Data | PostgreSQL (Supabase), Supabase Storage for submission files |
+| Email | Nodemailer over SMTP (e.g. Gmail) |
+| Quality | pnpm workspaces, ESLint, Oxfmt, Vitest, React Testing Library, Playwright, GitHub Actions |
 
 ## Getting started
 
 ### Prerequisites
 
-- Node.js 22 (use a current 22.x release)
-- pnpm 10.34.3
-- Corepack available on your PATH, since repository scripts call `corepack pnpm`
+- **Node.js 22** and **pnpm 10.34.3**, both declared in `.mise.toml`
+- **Corepack** on your PATH, because the repository scripts call `corepack pnpm`
+- A **PostgreSQL** database. Supabase is the supported setup.
 
-The tool versions are also declared in `.mise.toml` for developers using mise.
-
-### Install dependencies
-
-From the repository root:
+### 1. Install
 
 ```sh
+git clone https://github.com/czrclhynn/PUPLearningManagementSystem.git
+cd PUPLearningManagementSystem
 corepack pnpm install --frozen-lockfile
 ```
 
-### Configure PostgreSQL and create the first administrator
+### 2. Configure
 
-Keep the existing root `.env` if it already contains the database settings. For a new checkout, use `.env.example` as a reference. Apply the migration from the repository root:
+Copy `.env.example` to `.env` at the repository root and fill in the database settings. Storage and email are optional. Every variable is listed under [Configuration](#configuration).
+
+### 3. Set up the database
 
 ```sh
 corepack pnpm db:migrate
 ```
 
-The migration checks for existing application tables and Supabase Auth users before creating the private `lms` schema. It runs in a transaction and can be rerun to check the recorded version.
-
-For a new database, supply `LMS_ADMIN_NAME`, `LMS_ADMIN_EMAIL`, and a password of at least 12 characters as environment variables. For example, in PowerShell:
+Migrations run in a transaction and are safe to rerun. Then create the first administrator. Use a password of at least 12 characters. In PowerShell:
 
 ```powershell
 $env:LMS_ADMIN_NAME = Read-Host "Administrator name"
@@ -63,112 +112,104 @@ corepack pnpm db:bootstrap-admin
 Remove-Item Env:LMS_ADMIN_PASSWORD
 ```
 
-### Run the API
+### 4. Run
 
-In one terminal:
-
-```sh
-corepack pnpm dev:api
-```
-
-The API listens on [http://127.0.0.1:3001](http://127.0.0.1:3001) by default. Use [database health](http://127.0.0.1:3001/api/health/database) to check the connection and schema. A successful Supabase check returns:
-
-```json
-{ "status": "ok", "ssl": true }
-```
-
-### Run the frontend
-
-In a second terminal:
+Start the API and the frontend in two terminals:
 
 ```sh
-corepack pnpm dev --host 127.0.0.1
+corepack pnpm dev:api                  # API on http://127.0.0.1:3001
+corepack pnpm dev --host 127.0.0.1     # App on http://127.0.0.1:8443
 ```
 
-Open [http://127.0.0.1:8443](http://127.0.0.1:8443) and sign in with an existing account. Vite proxies browser requests to the API. For a different frontend port, pass `--port 5173`.
+Open **http://127.0.0.1:8443** and sign in. Vite forwards API requests to the API server. To confirm the database connection, visit `http://127.0.0.1:3001/api/health/database`.
 
-If the page stays blank after installing or updating packages, and the browser console shows `504 (Outdated Optimize Dep)`, stop the dev server and start it once with a fresh dependency cache:
-
-```sh
-corepack pnpm dev:fresh --host 127.0.0.1
-```
+> **Blank page after updating packages?** If the browser console shows `504 (Outdated Optimize Dep)`, restart the frontend once with `corepack pnpm dev:fresh --host 127.0.0.1`.
 
 ## Configuration
 
-The API reads database variables from the root `.env`. Shell variables take precedence. Set shared frontend and API settings such as `API_PORT` in both terminals when changing their defaults.
+Settings are read from the root `.env`. Shell variables take precedence over the file.
+
+<details>
+<summary><strong>Environment variables</strong></summary>
 
 | Variable | Default | Purpose |
 | --- | --- | --- |
-| `PORT` | `8443` | Frontend development and preview port |
-| `FIGMA_DEV_SERVER_HOST` | `0.0.0.0` | Frontend development and preview host |
-| `FIGMA_PUBLIC_URL` | Unset | Optional frontend base URL for hosted builds |
-| `API_HOST` | `127.0.0.1` | API bind address |
-| `API_PORT` | `3001` | API port, from 1 to 65535 |
-| `DB_HOST`, `DB_PORT`, `DB_DATABASE`, `DB_USERNAME`, `DB_PASSWORD` | Port `5432` | Server-only PostgreSQL connection settings |
-| `DB_SSLMODE` | `require` | Require TLS. Choose `verify-full` with `DB_SSLROOTCERT` to verify the server certificate and hostname |
+| `DB_HOST`, `DB_PORT`, `DB_DATABASE`, `DB_USERNAME`, `DB_PASSWORD` | Port `5432` | PostgreSQL connection |
+| `DB_SSLMODE` | `require` | Use `verify-full` together with `DB_SSLROOTCERT` to verify the server certificate |
 | `DB_SSLROOTCERT` | Unset | Path to the PostgreSQL CA certificate |
-| `SESSION_COOKIE_SECURE` | Enabled in production | Set to `true` on HTTPS to require a secure session cookie |
+| `API_HOST` / `API_PORT` | `127.0.0.1` / `3001` | API bind address and port |
+| `API_TRUST_PROXY` | Unset | Trust `X-Forwarded-*` headers when the API runs behind a proxy |
+| `PORT` | `8443` | Frontend dev and preview port |
+| `APP_URL` | Unset | Public app URL used in email links |
+| `SESSION_COOKIE_SECURE` | On in production | Set to `true` when the site is served over HTTPS |
+| `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` | Unset | Supabase Storage for file submissions (private `submissions` bucket) |
+| `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD`, `MAIL_FROM` | Unset | Outgoing email for notifications and password resets |
 
-For an IPv4-only connection, use the project’s [Supabase session pooler settings](https://supabase.com/docs/guides/database/connecting-to-postgres#shared-pooler-session-mode).
+For an IPv4-only network, use the [Supabase session pooler](https://supabase.com/docs/guides/database/connecting-to-postgres#shared-pooler-session-mode).
 
-## Development commands
+</details>
 
-Run commands from the repository root using `corepack pnpm <command>`.
+## Available scripts
 
-| Command | Description |
+Run each script from the repository root with `corepack pnpm <script>`.
+
+| Script | Description |
 | --- | --- |
-| `dev` | Start the frontend development server |
-| `dev:api` | Start the API with file watching |
-| `db:migrate` | Inspect the target database and apply the LMS schema |
-| `db:bootstrap-admin` | Create the first administrator using environment variables |
-| `build` | Build the frontend into `dist/` |
-| `build:api` | Compile the API into `apps/api/dist/` |
-| `preview` | Serve the built frontend locally |
-| `format` | Format the configured source and configuration files |
-| `format:check` | Check formatting without changing files |
-| `lint` | Lint frontend and API code |
-| `typecheck` | Check frontend and API TypeScript types |
-| `test` | Run unit and component tests |
-| `test:e2e` | Run desktop and mobile browser tests |
-| `check` | Run formatting, lint, type checks, unit tests, and both builds |
+| `dev` / `dev:api` | Start the frontend or the API in watch mode |
+| `db:migrate` | Apply pending database migrations |
+| `db:bootstrap-admin` | Create the first administrator |
+| `build` / `build:api` | Build the frontend into `dist/` or the API into `apps/api/dist/` |
+| `preview` | Serve the frontend build locally |
+| `lint` / `typecheck` / `format` | Run static checks or format the code |
+| `test` / `test:e2e` | Run the unit and component tests, or the Playwright browser tests |
+| `check` | Run the full quality gate: format, lint, types, tests and both builds |
 
-To run browser tests, install Chromium first:
+## Testing
 
 ```sh
+corepack pnpm check                          # the gate that CI runs
 corepack pnpm exec playwright install chromium
-corepack pnpm test:e2e
+corepack pnpm test:e2e                       # desktop and mobile browser tests
 ```
 
-By default, Playwright starts a frontend server on port `4173` and tests the student interface with a simulated sign-in response. End-to-end tests run separately from `check`. GitHub Actions runs both on pushes and pull requests.
+GitHub Actions runs `check` and the browser tests on every push and pull request.
 
-To run the opt-in live tests, start both services locally on the default ports, supply `LMS_ADMIN_EMAIL` and `LMS_ADMIN_PASSWORD` in the test process environment, and set `LMS_LIVE_DEMO=1`. Run `corepack pnpm test:e2e e2e/learning-live.spec.ts --project=desktop` for the full academic workflow or `corepack pnpm test:e2e e2e/admin-live.spec.ts --project=desktop` for account, course, and enrollment management. These tests create identifiable sample records and deactivate active fixtures afterward, so use a development database.
+<details>
+<summary><strong>Live end-to-end tests</strong></summary>
 
-To build both applications and start the compiled API:
+The `e2e/*-live.spec.ts` suites drive the real API and database through every role. Start both servers, set `LMS_LIVE_DEMO=1` and provide `LMS_ADMIN_EMAIL` and `LMS_ADMIN_PASSWORD`, then run:
 
 ```sh
-corepack pnpm build
-corepack pnpm build:api
-corepack pnpm --dir apps/api start
+corepack pnpm test:e2e e2e/learning-live.spec.ts --project=desktop
 ```
 
-Use `corepack pnpm preview` in another terminal to inspect the frontend build locally.
+These tests create sample records and deactivate them afterward. Run them only against a development database.
+
+</details>
 
 ## Project structure
 
 ```text
 src/
-  app/             Navigation, header, and sidebar
-  components/ui/   Shared UI components
-  features/        Learning portal screens and sample data
-  styles/          Shared styles, themes, and responsive layouts
-  test/            Frontend test setup
-  App.tsx          Application state and screen selection
-  main.tsx         Frontend entry point
+  app/              App shell: header, sidebar, navigation, search, notifications
+  components/ui/    Shared UI components
+  features/         One folder per feature (courses, gradebook, quizzes, admin, ...)
+  styles/           Design tokens, themes and responsive layouts
 apps/api/
-  src/             Fastify application, database, authentication, and administrator routes
-  migrations/      Incremental PostgreSQL schema changes
-e2e/               Playwright browser tests
-public/            Static assets
-.figma/            Figma Make site configuration and supporting files
-.github/workflows/ Continuous integration checks
+  src/              Fastify server, auth, grading, storage and mail
+  src/modules/      API routes, one module per domain
+  migrations/       Numbered PostgreSQL migrations
+e2e/                Playwright browser and live tests
+docs/               QA guide and test plan
 ```
+
+## Documentation
+
+- [QA guide](docs/QA_GUIDE.md): a manual walkthrough of every role, API call and email
+- [QA test plan](docs/QA_TEST_PLAN.md): the test plan and its coverage
+
+---
+
+<div align="center">
+<sub>Built for the Polytechnic University of the Philippines community.</sub>
+</div>
