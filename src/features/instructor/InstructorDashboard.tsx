@@ -54,9 +54,6 @@ export function InstructorDashboard({
           <h1>Welcome, {name}.</h1>
           <p>Manage your assigned courses, activities, and student work.</p>
         </div>
-        <button className="btn light" onClick={refresh}>
-          Refresh workspace
-        </button>
       </section>
       {data ? (
         <>

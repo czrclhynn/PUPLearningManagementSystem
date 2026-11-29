@@ -730,11 +730,11 @@ function ActivityEditor({
             <select
               name="submission_type"
               aria-label="Submission type"
-              defaultValue={activity?.submission_type ?? "text"}
+              defaultValue={activity?.submission_type ?? "both"}
             >
-              <option value="text">Text response</option>
-              <option value="file">File upload</option>
               <option value="both">Text and file</option>
+              <option value="file">File upload</option>
+              <option value="text">Text response</option>
             </select>
           </label>
         )}

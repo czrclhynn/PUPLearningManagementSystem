@@ -503,6 +503,10 @@
     top: 70px;
     width: auto;
   }
+  .popover.profile-popover {
+    left: auto;
+    width: max-content;
+  }
   .app-footer {
     padding: 16px;
     display: block;

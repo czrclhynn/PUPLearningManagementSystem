@@ -56,10 +56,9 @@ test("live Supabase administration, role restrictions and logout", async ({
   await expect(page.getByRole("alert")).toContainText("incorrect");
   await signIn(page, adminEmail, adminPassword, true);
   await expect(page).toHaveURL(/\/admin$/);
-  await expect(page.getByText("Database connected", { exact: true })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Platform administration" })).toBeVisible();
   await page.reload();
   await expect(page.getByRole("heading", { name: "Platform administration" })).toBeVisible();
-  await expect(page.getByText("Database connected", { exact: true })).toBeVisible();
   const cookie = (await page.context().cookies()).find((entry) => entry.name === "pup_session");
   expect(cookie?.httpOnly).toBe(true);
   expect(cookie?.sameSite).toBe("Lax");

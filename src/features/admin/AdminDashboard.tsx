@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { Activity, BookOpen, GraduationCap, Grid2X2, Plus, ShieldCheck, Users } from "lucide-react";
 import { api, ApiError, errorMessage } from "../../app/api";
-import { Badge } from "../../components/ui/Badge";
 import { Progress } from "../../components/ui/Progress";
 import { StatCard } from "../../components/ui/StatCard";
 import { toast } from "../../components/ui/Toast";
@@ -161,9 +160,6 @@ export function AdminDashboard({ onSessionExpired }: { onSessionExpired: () => v
           <h1>Platform administration</h1>
           <p>Monitor institutional activity and manage the academic learning environment.</p>
         </div>
-        <Badge tone={error ? "neutral" : "submitted"}>
-          {error ? "Data unavailable" : loading ? "Loading data" : "Database connected"}
-        </Badge>
       </section>
       <div className="admin-tabs">
         {tabs.map((tab) => (
