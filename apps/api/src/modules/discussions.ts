@@ -2,6 +2,7 @@ import type { FastifyInstance } from "fastify";
 import type { Pool, PoolClient } from "pg";
 import { transaction } from "../database.js";
 import { currentUser, reject, type User } from "./auth.js";
+import { notifyUsers } from "./notifications.js";
 
 declare module "fastify" {
   interface FastifyRequest {
@@ -269,6 +270,13 @@ export function registerDiscussions(app: FastifyInstance, pool: Pool) {
               "UPDATE lms.discussion_threads SET last_activity_at = now() WHERE id = $1::uuid",
               [request.params.id],
             );
+            if (thread.thread_author !== user.id)
+              await notifyUsers(db, [thread.thread_author], {
+                kind: "discussion_reply",
+                title: "New reply to your discussion",
+                link: "/discussions",
+                payload: { thread_id: request.params.id.toLowerCase() },
+              });
             return { status: 201 as const, row: await findReply(db, rows[0]!.id, user) };
           });
           if (result.status === 404) return reject(reply, 404, unavailable);

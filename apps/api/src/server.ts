@@ -1,8 +1,10 @@
 import { createApp } from "./app.js";
 import { readConfig } from "./config.js";
 import { createPool, loadDatabaseEnv } from "./database.js";
+import { checkAppUrl } from "./mail.js";
 
 loadDatabaseEnv();
+checkAppUrl();
 const pool = createPool();
 const { trustProxy, ...listenOptions } = readConfig();
 if (trustProxy === true) {

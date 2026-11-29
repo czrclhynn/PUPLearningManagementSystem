@@ -25,12 +25,21 @@ export function Login({
   const [help, setHelp] = useState(false);
   const [registration, setRegistration] = useState(false);
   const [notice, setNotice] = useState("");
+  const [forgot, setForgot] = useState(false);
   const submit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     const form = new FormData(event.currentTarget);
     setLoading(true);
     setError("");
     try {
+      if (forgot) {
+        const result = await api<{ message: string }>("/auth/password-reset/request", {
+          method: "POST",
+          body: { email: form.get("email") },
+        });
+        setNotice(result.message);
+        return;
+      }
       if (registration) {
         const result = await api<{ message: string }>("/auth/instructor-registration", {
           method: "POST",
@@ -96,13 +105,21 @@ export function Login({
         <div className="mobile-logo">
           <Logo />
         </div>
-        <form className="login-form" onSubmit={submit} key={String(registration)}>
+        <form className="login-form" onSubmit={submit} key={`${registration}${forgot}`}>
           <span className="eyebrow">WELCOME TO PUP</span>
-          <h2>{registration ? "Request instructor access" : "Welcome back"}</h2>
+          <h2>
+            {forgot
+              ? "Reset your password"
+              : registration
+                ? "Request instructor access"
+                : "Welcome back"}
+          </h2>
           <p className="subtitle">
-            {registration
-              ? "An administrator will review your request before you can sign in."
-              : "Your academic journey starts here."}
+            {forgot
+              ? "Enter your account email and we will send you a reset link."
+              : registration
+                ? "An administrator will review your request before you can sign in."
+                : "Your academic journey starts here."}
           </p>
           {registration && (
             <label>
@@ -127,55 +144,86 @@ export function Login({
               />
             </div>
           </label>
-          <label>
-            Password
-            <div className="input-wrap">
-              <ShieldCheck size={18} />
-              <input
-                required
-                name="password"
-                autoComplete={registration ? "new-password" : "current-password"}
-                minLength={registration ? 12 : undefined}
-                maxLength={128}
-                type={passwordVisible ? "text" : "password"}
-                placeholder="Enter your password"
-              />
-              <button
-                type="button"
-                className="icon-btn bare"
-                onClick={() => setPasswordVisible(!passwordVisible)}
-                aria-label={passwordVisible ? "Hide password" : "Show password"}
-              >
-                {passwordVisible ? <EyeOff size={18} /> : <Eye size={18} />}
-              </button>
-            </div>
-          </label>
-          {!registration && (
+          {!forgot && (
+            <label>
+              Password
+              <div className="input-wrap">
+                <ShieldCheck size={18} />
+                <input
+                  required
+                  name="password"
+                  autoComplete={registration ? "new-password" : "current-password"}
+                  minLength={registration ? 12 : undefined}
+                  maxLength={128}
+                  type={passwordVisible ? "text" : "password"}
+                  placeholder="Enter your password"
+                />
+                <button
+                  type="button"
+                  className="icon-btn bare"
+                  onClick={() => setPasswordVisible(!passwordVisible)}
+                  aria-label={passwordVisible ? "Hide password" : "Show password"}
+                >
+                  {passwordVisible ? <EyeOff size={18} /> : <Eye size={18} />}
+                </button>
+              </div>
+            </label>
+          )}
+          {!registration && !forgot && (
             <div className="login-options">
               <label className="check-label">
                 <input name="remember" type="checkbox" /> <span>Remember me</span>
               </label>
-              <button type="button" className="text-btn" onClick={() => setHelp(!help)}>
+              <button
+                type="button"
+                className="text-btn"
+                onClick={() => {
+                  setError("");
+                  setNotice("");
+                  setHelp(false);
+                  setForgot(true);
+                }}
+              >
                 Forgot password?
               </button>
             </div>
           )}
           {(error || sessionError) && <p role="alert">{error || sessionError}</p>}
           {notice && <p role="status">{notice}</p>}
-          {help && (
-            <p role="status">Contact your LMS administrator for help resetting your password.</p>
-          )}
+          {help && <p role="status">Contact your LMS administrator if you still cannot sign in.</p>}
           <button className="btn primary login-btn" disabled={loading}>
             {loading ? (
               <>
-                <span className="spinner" /> {registration ? "Sending request…" : "Signing in…"}
+                <span className="spinner" />{" "}
+                {forgot ? "Sending…" : registration ? "Sending request…" : "Signing in…"}
               </>
             ) : (
               <>
-                {registration ? "Send registration request" : "Sign in"} <ArrowRight size={18} />
+                {forgot
+                  ? "Send reset link"
+                  : registration
+                    ? "Send registration request"
+                    : "Sign in"}{" "}
+                <ArrowRight size={18} />
               </>
             )}
           </button>
+          {forgot && (
+            <p className="support-copy">
+              <button
+                type="button"
+                className="text-btn"
+                disabled={loading}
+                onClick={() => {
+                  setError("");
+                  setNotice("");
+                  setForgot(false);
+                }}
+              >
+                Back to sign in
+              </button>
+            </p>
+          )}
           <div className="secure-note">
             <ShieldCheck size={15} /> Secured university access
           </div>
@@ -189,6 +237,7 @@ export function Login({
                 setNotice("");
                 setHelp(false);
                 setPasswordVisible(false);
+                setForgot(false);
                 setRegistration(!registration);
               }}
             >

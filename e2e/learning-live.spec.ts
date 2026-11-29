@@ -238,7 +238,8 @@ test("an administrator, instructor, and student complete a live academic workflo
     await screenshot(instructor, "02-instructor-review");
 
     await student.getByRole("button", { name: "My Grades", exact: true }).click();
-    await expect(student.getByText("90/100", { exact: true })).toBeVisible({ timeout: 30000 });
+    // My Grades shows scores from the gradebook API with two decimals.
+    await expect(student.getByText("90.00/100", { exact: true })).toBeVisible({ timeout: 30000 });
     await expect(student.getByText(feedback, { exact: true })).toBeVisible();
     await screenshot(student, "03-student-grade");
 

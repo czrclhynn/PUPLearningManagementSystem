@@ -2,6 +2,7 @@ import type { FastifyInstance } from "fastify";
 import type { Pool, PoolClient } from "pg";
 import { transaction } from "../database.js";
 import { currentUser, reject, type User } from "./auth.js";
+import { notifyUsers } from "./notifications.js";
 
 declare module "fastify" {
   interface FastifyRequest {
@@ -193,6 +194,24 @@ export function registerAnnouncements(app: FastifyInstance, pool: Pool) {
                ON CONFLICT DO NOTHING`,
               [rows[0]!.id, user.id],
             );
+            const recipients = await db.query<{ id: string }>(
+              courseId === null
+                ? "SELECT id FROM lms.users WHERE role = 'Student' AND status = 'Active' AND id <> $1::uuid"
+                : `SELECT u.id FROM lms.enrollments e JOIN lms.users u ON u.id = e.student_id
+                   WHERE e.course_id = $2::uuid AND e.status = 'Active' AND u.status = 'Active'
+                     AND u.id <> $1::uuid`,
+              courseId === null ? [user.id] : [user.id, courseId],
+            );
+            await notifyUsers(
+              db,
+              recipients.rows.map((row) => row.id),
+              {
+                kind: "announcement",
+                title: `New announcement: ${title}`.slice(0, 200),
+                link: "/announcements",
+                payload: { announcement_id: rows[0]!.id },
+              },
+            );
             return findOne(db, rows[0]!.id, user);
           });
           if (!created) return reject(reply, 404, "This record is unavailable in your workspace.");
@@ -247,6 +266,11 @@ export function registerAnnouncements(app: FastifyInstance, pool: Pool) {
            ON CONFLICT DO NOTHING`,
           [user.id, user.role, false],
         );
+        await pool.query(
+          `UPDATE lms.notifications SET read_at = now()
+           WHERE user_id = $1::uuid AND kind = 'announcement' AND read_at IS NULL`,
+          [user.id],
+        );
         return reply.code(204).send();
       });
 
@@ -271,6 +295,12 @@ export function registerAnnouncements(app: FastifyInstance, pool: Pool) {
             if (!seen.rowCount)
               return reject(reply, 404, "This record is unavailable in your workspace.");
           }
+          await pool.query(
+            `UPDATE lms.notifications SET read_at = now()
+             WHERE user_id = $1::uuid AND kind = 'announcement' AND read_at IS NULL
+               AND payload->>'announcement_id' = $2::text`,
+            [user.id, request.params.id.toLowerCase()],
+          );
           return reply.code(204).send();
         },
       );

@@ -101,7 +101,7 @@ test("live Supabase administration, role restrictions and logout", async ({
     );
     await expect(duplicateEmail.getByRole("alert")).toContainText("already registered");
     await duplicateEmail.getByRole("button", { name: "Cancel" }).click();
-    await page.getByLabel("Search name or email").fill(student.email);
+    await page.getByLabel("Search accounts").fill(student.email);
     await page.getByLabel("Filter by role").selectOption("Instructor");
     await expect(page.getByText("No matching accounts.")).toBeVisible();
     await page.getByLabel("Filter by role").selectOption("Student");
@@ -214,6 +214,8 @@ test("live Supabase administration, role restrictions and logout", async ({
     await screenshot("01-dashboard");
 
     await page.getByRole("button", { name: "User Management", exact: true }).click();
+    // Accounts are paginated server-side now, so search for the account first.
+    await page.getByLabel("Search accounts").fill(student.email);
     await page.getByRole("button", { name: `Edit account ${editedStudent}` }).click();
     await page.getByRole("dialog").getByLabel("Status").selectOption("Inactive");
     page.once("dialog", (confirmation) => confirmation.dismiss());

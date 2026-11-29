@@ -1,7 +1,9 @@
-import { useEffect, useState } from "react";
-import { Bell, ChevronDown, LogOut, Menu, Moon, Search, Settings, Sun, User } from "lucide-react";
+import { useState } from "react";
+import { ChevronDown, LogOut, Menu, Moon, Settings, Sun, User } from "lucide-react";
 import { initials, type Page } from "./navigation";
-import { api, type SessionUser } from "./api";
+import type { SessionUser } from "./api";
+import { GlobalSearch } from "./GlobalSearch";
+import { NotificationBell, type NavigateFn } from "./NotificationBell";
 
 export function Header({
   title,
@@ -17,28 +19,14 @@ export function Header({
   title: string;
   page: Page;
   onMenu: () => void;
-  onNavigate: (p: Page) => void;
+  onNavigate: NavigateFn;
   user: SessionUser;
   onLogout: () => void;
   signingOut: boolean;
   theme: "light" | "dark";
   onThemeToggle: () => void;
 }) {
-  const [unread, setUnread] = useState(0);
   const [profile, setProfile] = useState(false);
-  useEffect(() => {
-    const controller = new AbortController();
-    const load = () =>
-      api<{ unread: number }>("/announcements/unread-count", { signal: controller.signal })
-        .then((result) => setUnread(result.unread))
-        .catch(() => undefined);
-    void load();
-    window.addEventListener("lms-announcements-changed", load);
-    return () => {
-      controller.abort();
-      window.removeEventListener("lms-announcements-changed", load);
-    };
-  }, [page]);
   return (
     <header className="topbar">
       <div className="topbar-title">
@@ -51,10 +39,7 @@ export function Header({
         </div>
       </div>
       <div className="topbar-actions">
-        <div className="global-search">
-          <Search size={18} />
-          <input placeholder="Search courses, materials..." />
-        </div>
+        <GlobalSearch role={user.role} onNavigate={onNavigate} />
         <button
           className="icon-btn theme-toggle"
           onClick={onThemeToggle}
@@ -63,19 +48,7 @@ export function Header({
         >
           {theme === "light" ? <Moon size={19} /> : <Sun size={19} />}
         </button>
-        <div className="relative">
-          <button
-            className="icon-btn notification-button"
-            aria-label={`Notifications, ${unread} unread`}
-            onClick={() => {
-              onNavigate("announcements");
-              setProfile(false);
-            }}
-          >
-            <Bell size={20} />
-            {unread > 0 && <span aria-hidden="true">{unread > 99 ? "99+" : unread}</span>}
-          </button>
-        </div>
+        <NotificationBell page={page} onNavigate={onNavigate} />
         <div className="relative">
           <button className="profile-trigger" onClick={() => setProfile(!profile)}>
             <div className="avatar small">{initials(user.name)}</div>

@@ -66,7 +66,8 @@ test("announcements: posting, visibility, bell, edit/deactivate, roles", async (
     // Instructor sidebar.
     for (const name of ["Dashboard", "My Courses", "Announcements", "Calendar"])
       await expect(sidebar(teacher, name)).toBeVisible();
-    await expect(sidebar(teacher, "Gradebook")).toHaveCount(0);
+    // Gradebook shipped in Phase 3, so the link is now real.
+    await expect(sidebar(teacher, "Gradebook")).toBeVisible();
 
     // Instructor posts a pinned course announcement through the composer.
     const title = `Ann course ${fx.run}`;
@@ -82,7 +83,8 @@ test("announcements: posting, visibility, bell, edit/deactivate, roles", async (
     // Enrolled student sees it and has an unread bell; the non-enrolled student does not.
     await student.reload();
     await expect.poll(() => unread(student)).toBeGreaterThan(0);
-    await bell(student).click();
+    // The bell now opens the notifications panel; go to Announcements via the sidebar.
+    await openAnnouncements(student);
     await expect(article(student, title)).toBeVisible();
     await expect(article(student, title).getByRole("button", { name: "Edit" })).toHaveCount(0);
 
@@ -123,7 +125,8 @@ test("announcements: posting, visibility, bell, edit/deactivate, roles", async (
     const globalId = await idOf(fx.api, global);
     created.push(globalId);
     await student.reload();
-    await bell(student).click();
+    // The bell now opens the notifications panel; go to Announcements via the sidebar.
+    await openAnnouncements(student);
     await expect(article(student, global)).toBeVisible();
     await expect(article(student, global)).toContainText("University-wide");
     await peer.reload();

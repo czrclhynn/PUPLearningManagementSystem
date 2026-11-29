@@ -20,6 +20,25 @@ export type Course = {
   instructor_name: string;
   instructor_status: Status;
   status: Status;
+  term_id?: string | null;
+  term_name?: string | null;
+};
+
+export type Term = {
+  id: string;
+  name: string;
+  starts_on: string;
+  ends_on: string;
+  is_current: boolean;
+  course_count: number;
+};
+
+export type PageResult<T> = { items: T[]; total: number; page: number; pageSize: number };
+
+export type ImportResult = {
+  created: number;
+  skipped: { row: number; email: string; reason: string }[];
+  errors: { row: number; reason: string }[];
 };
 
 export type Enrollment = {

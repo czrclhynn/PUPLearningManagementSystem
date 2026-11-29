@@ -22,9 +22,26 @@ export type Activity = {
   created_at: string;
   status: RecordStatus;
   submission_type: SubmissionType;
+  kind?: "assignment" | "quiz";
+  time_limit_minutes?: number | null;
+  attempts_allowed?: number;
+  category_id?: string | null;
+  category_name?: string | null;
+};
+
+export type SubmissionVersion = {
+  version_no: number;
+  submitted_at: string;
+  has_file: boolean;
+  file_name: string | null;
+  return_comment: string | null;
 };
 
 export type Submission = {
+  returned_at?: string | null;
+  return_comment?: string | null;
+  revision_due_at?: string | null;
+  revision_count?: number;
   submission_id: string | null;
   submission_content: string | null;
   submitted_at: string | null;
@@ -49,6 +66,7 @@ export type StaffSubmission = Submission & {
   activity_id: string;
   student_id: string;
   graded_by: string | null;
+  versions?: SubmissionVersion[];
 };
 export type StaffCourse = {
   course: LearningCourse;

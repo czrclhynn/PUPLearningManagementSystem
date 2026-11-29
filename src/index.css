@@ -18,5 +18,7 @@
 @import "./features/instructor/instructor.css";
 @import "./features/admin/admin.css";
 @import "./features/learning/learning.css";
+@import "./features/gradebook/gradebook.css";
+@import "./features/attendance/platform.css";
 @import "./styles/responsive.css";
 @import "./styles/theme.css";

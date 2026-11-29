@@ -10,6 +10,14 @@ import { registerHealthRoutes } from "./modules/health/routes.js";
 import { registerLearning } from "./modules/learning.js";
 import { registerNotes } from "./modules/notes.js";
 import { registerPlanner } from "./modules/planner.js";
+import { registerAnalytics } from "./modules/analytics.js";
+import { registerAttendance } from "./modules/attendance.js";
+import { registerGradebook } from "./modules/gradebook.js";
+import { registerNotifications } from "./modules/notifications.js";
+import { registerPasswordReset } from "./modules/passwordReset.js";
+import { registerQuizzes } from "./modules/quizzes.js";
+import { registerSearch } from "./modules/search.js";
+import { registerTerms } from "./modules/terms.js";
 
 export function createApp(pool?: Pool, secureCookie = false, trustProxy: boolean | string = false) {
   const app = Fastify({
@@ -59,6 +67,14 @@ export function createApp(pool?: Pool, secureCookie = false, trustProxy: boolean
         registerNotes(api, pool);
         registerPlanner(api, pool);
         registerDiscussions(api, pool);
+        registerGradebook(api, pool);
+        registerQuizzes(api, pool);
+        registerPasswordReset(api, pool);
+        registerNotifications(api, pool);
+        registerSearch(api, pool);
+        registerAttendance(api, pool);
+        registerAnalytics(api, pool);
+        registerTerms(api, pool);
       },
       { prefix: "/api" },
     );

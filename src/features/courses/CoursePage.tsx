@@ -100,7 +100,9 @@ export function CoursePage({
           onSessionExpired={onSessionExpired}
         />
       )}
-      {tab === "grades" && <GradesPage compact courses={[course]} activities={activities} />}
+      {tab === "grades" && (
+        <GradesPage compact courseId={course.id} onSessionExpired={onSessionExpired} />
+      )}
     </div>
   );
 }

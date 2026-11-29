@@ -44,10 +44,13 @@ test("quick fixes: health, materials page, inactive filter, toasts, layout", asy
     expect(background).not.toBe("rgba(0, 0, 0, 0)");
     expect(background).not.toBe("rgb(255, 255, 255)");
 
-    // B7: footer academic year is computed.
+    // B7: the footer shows the current term (Phase 4) or, without one, the computed academic year.
     const now = new Date();
     const start = now.getMonth() >= 7 ? now.getFullYear() : now.getFullYear() - 1;
-    await expect(student.locator(".app-footer")).toContainText(`${start}–${start + 1}`);
+    const current = await (await student.request.get("/api/terms/current")).json();
+    await expect(student.locator(".app-footer")).toContainText(
+      current?.name ?? `${start}–${start + 1}`,
+    );
 
     // B10: Settings and Help remain reachable in the sidebar on a short laptop screen.
     await student.setViewportSize({ width: 1280, height: 640 });

@@ -9,6 +9,8 @@ import {
   Library,
   MessageCircle,
   NotebookPen,
+  TrendingUp,
+  UserCheck,
 } from "lucide-react";
 import type { Role } from "./api";
 
@@ -26,6 +28,9 @@ export type Page =
   | "announcements"
   | "settings"
   | "help"
+  | "attendance"
+  | "analytics"
+  | "gradebook"
   | "instructor"
   | "admin";
 export const navItems = [
@@ -38,6 +43,7 @@ export const navItems = [
   { id: "planner", label: "Study Planner", icon: CheckCircle2 },
   { id: "discussions", label: "Class Discussions", icon: MessageCircle },
   { id: "notes", label: "My Notes", icon: NotebookPen },
+  { id: "attendance", label: "My Attendance", icon: UserCheck },
   { id: "announcements", label: "Announcements", icon: Bell },
 ] as const;
 type StaffNavItem = {
@@ -51,6 +57,9 @@ export const staffNav: Record<"Instructor" | "Administrator", StaffNavItem[]> = 
   Instructor: [
     { id: "instructor", label: "Dashboard", icon: LayoutDashboard },
     { id: "instructor", label: "My Courses", icon: BookOpen, tab: "courses" },
+    { id: "gradebook", label: "Gradebook", icon: BarChart3 },
+    { id: "attendance", label: "Attendance", icon: UserCheck },
+    { id: "analytics", label: "Analytics", icon: TrendingUp },
     { id: "announcements", label: "Announcements", icon: Bell },
     { id: "calendar", label: "Calendar", icon: CalendarDays },
     { id: "discussions", label: "Class Discussions", icon: MessageCircle },
@@ -59,6 +68,7 @@ export const staffNav: Record<"Instructor" | "Administrator", StaffNavItem[]> = 
   ],
   Administrator: [
     { id: "admin", label: "Dashboard", icon: LayoutDashboard },
+    { id: "analytics", label: "Analytics", icon: TrendingUp },
     { id: "discussions", label: "Class Discussions", icon: MessageCircle },
     { id: "announcements", label: "Announcements", icon: Bell },
   ],
@@ -77,6 +87,9 @@ export const titles: Record<Page, string> = {
   announcements: "Announcements",
   settings: "Settings",
   help: "Help & Support",
+  attendance: "Attendance",
+  analytics: "Course Analytics",
+  gradebook: "Gradebook",
   instructor: "Instructor Dashboard",
   admin: "Administrator Dashboard",
 };
@@ -100,10 +113,21 @@ export const rolePages: Record<Role, Page[]> = {
     "planner",
     "discussions",
     "notes",
+    "attendance",
     ...shared,
   ],
-  Instructor: ["instructor", "calendar", "discussions", "planner", "notes", ...shared],
-  Administrator: ["admin", "discussions", ...shared],
+  Instructor: [
+    "instructor",
+    "calendar",
+    "discussions",
+    "planner",
+    "notes",
+    "attendance",
+    "analytics",
+    "gradebook",
+    ...shared,
+  ],
+  Administrator: ["admin", "analytics", "discussions", ...shared],
 };
 
 export function pageForRole(role: Role, page: Page) {

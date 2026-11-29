@@ -8,12 +8,17 @@ import { EmptyPage } from "./components/ui/EmptyPage";
 import { Toaster } from "./components/ui/Toast";
 import { MaterialsPage } from "./features/materials/MaterialsPage";
 import { Login } from "./features/auth/Login";
+import { ResetPassword } from "./features/auth/ResetPassword";
+import { AttendancePage } from "./features/attendance/AttendancePage";
+import { MyAttendancePage } from "./features/attendance/MyAttendancePage";
+import { AnalyticsPage } from "./features/analytics/AnalyticsPage";
 import { Dashboard } from "./features/dashboard/Dashboard";
 import { CoursesPage } from "./features/courses/CoursesPage";
 import { CoursePage } from "./features/courses/CoursePage";
 import { ActivitiesPage } from "./features/activities/ActivitiesPage";
 import { CalendarPage } from "./features/calendar/CalendarPage";
 import { SettingsPage } from "./features/settings/SettingsPage";
+import { GradebookPage } from "./features/gradebook/GradebookPage";
 import { GradesPage } from "./features/grades/GradesPage";
 import { PlannerPage } from "./features/planner/PlannerPage";
 import { DiscussionsPage } from "./features/discussions/DiscussionsPage";
@@ -32,10 +37,14 @@ function pageFromUrl(): Page {
   return Object.prototype.hasOwnProperty.call(titles, segment) ? (segment as Page) : "dashboard";
 }
 const courseParam = (key: string) => new URLSearchParams(window.location.search).get(key) ?? "";
+const isResetUrl = () =>
+  window.location.pathname.slice(base.length).replace(/\/$/, "") === "reset-password";
 const courseTabs = ["overview", "materials", "activities", "grades"];
 
 export default function App() {
   const [user, setUser] = useState<SessionUser | null>();
+  const [resetting, setResetting] = useState(isResetUrl);
+  const [resetToken] = useState(() => courseParam("token"));
   const [sessionError, setSessionError] = useState("");
   const [signingOut, setSigningOut] = useState(false);
   const [requestedPage, setPage] = useState(pageFromUrl);
@@ -79,6 +88,19 @@ export default function App() {
     }
   }, [user, page, requestedPage]);
 
+  const [termName, setTermName] = useState("");
+  const signedInId = user?.id;
+  useEffect(() => {
+    if (!signedInId) return;
+    const controller = new AbortController();
+    api<{ name: string } | null>("/terms/current", { signal: controller.signal })
+      .then((term) => setTermName(term?.name ?? ""))
+      .catch(() => {
+        if (!controller.signal.aborted) setTermName("");
+      });
+    return () => controller.abort();
+  }, [signedInId]);
+
   const navigate = (next: Page, tab = "overview", id = "") => {
     if (!user || pageForRole(user.role, next) !== next) return;
     const search = next === "course" ? `?${new URLSearchParams({ id, tab })}` : "";
@@ -120,6 +142,16 @@ export default function App() {
       setSigningOut(false);
     }
   }
+  if (resetting && !user)
+    return (
+      <ResetPassword
+        token={resetToken}
+        onDone={() => {
+          setResetting(false);
+          window.history.replaceState(null, "", base);
+        }}
+      />
+    );
   if (user === undefined)
     return (
       <main className="page" role="status">
@@ -208,8 +240,8 @@ export default function App() {
           }}
         />
       );
-    if (page === "grades")
-      return <GradesPage courses={data.courses} activities={data.activities} />;
+    if (page === "gradebook") return <GradebookPage onSessionExpired={endSession} />;
+    if (page === "grades") return <GradesPage onSessionExpired={endSession} />;
     if (page === "planner")
       return (
         <PlannerPage
@@ -221,6 +253,14 @@ export default function App() {
     if (page === "discussions")
       return <DiscussionsPage role={user.role} onSessionExpired={endSession} />;
     if (page === "notes") return <NotesPage onSessionExpired={endSession} />;
+    if (page === "attendance")
+      return user.role === "Student" ? (
+        <MyAttendancePage onSessionExpired={endSession} />
+      ) : (
+        <AttendancePage role={user.role} onSessionExpired={endSession} />
+      );
+    if (page === "analytics")
+      return <AnalyticsPage role={user.role} onSessionExpired={endSession} />;
     if (page === "announcements")
       return <AnnouncementsPage role={user.role} onSessionExpired={endSession} />;
     if (page === "instructor")
@@ -286,7 +326,7 @@ export default function App() {
         )}
         {content}
         <footer className="app-footer">
-          <span>PUP Learning Portal · Academic Year {academicYear()}</span>
+          <span>PUP Learning Portal · {termName || `Academic Year ${academicYear()}`}</span>
           <span>Privacy · Accessibility · Support</span>
         </footer>
       </div>

@@ -227,6 +227,86 @@
   font-size: 8px;
 }
 
+.admin-pager {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px;
+  padding-top: 14px;
+  border-top: 1px solid #eee;
+  font-size: 12px;
+}
+.admin-scroll {
+  overflow-x: auto;
+}
+.admin-data-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+  margin: 8px 0;
+}
+.admin-data-table caption {
+  text-align: left;
+  font-weight: 700;
+  padding: 6px 0;
+}
+.admin-data-table th,
+.admin-data-table td {
+  text-align: left;
+  padding: 8px 10px;
+  border-top: 1px solid #eee;
+  vertical-align: middle;
+}
+.admin-data-table thead th {
+  color: var(--muted);
+  font-weight: 600;
+}
+.admin-row-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.admin-inline-form {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 12px;
+  align-items: end;
+  padding: 14px 0;
+  font-size: 12px;
+}
+.admin-inline-form label {
+  display: grid;
+  gap: 4px;
+}
+.admin-inline-actions {
+  display: flex;
+  gap: 8px;
+}
+.admin-inline-form .admin-error {
+  grid-column: 1 / -1;
+}
+.admin-import-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 17px;
+  margin-top: 14px;
+}
+.admin-import-card {
+  display: grid;
+  gap: 10px;
+  align-content: start;
+}
+.admin-help {
+  font-size: 12px;
+  color: var(--muted);
+}
+.admin-import-card textarea {
+  width: 100%;
+  font-family: monospace;
+}
+.admin-import-result {
+  font-size: 12px;
+}
 .inactive-toggle {
   display: inline-flex;
   align-items: center;
