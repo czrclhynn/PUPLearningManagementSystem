@@ -1,4 +1,4 @@
-import { AlarmClock, ArrowRight, BarChart3, BookOpen, CheckCircle2, Sparkles } from "lucide-react";
+import { AlarmClock, ArrowRight, BarChart3, BookOpen, CheckCircle2 } from "lucide-react";
 import { type Page } from "../../app/navigation";
 import { StatCard } from "../../components/ui/StatCard";
 import { CourseCard } from "../courses/CourseCard";
@@ -32,12 +32,6 @@ export function Dashboard({
           <span className="eyebrow light">{date}</span>
           <h1>Welcome, {name.split(/\s+/)[0]}!</h1>
           <p>See your courses, activity deadlines, and latest results.</p>
-        </div>
-        <div className="day-focus">
-          <span>
-            <Sparkles size={16} /> YOUR NEXT DEADLINE
-          </span>
-          <strong>{pending.find((item) => item.due_date)?.title ?? "No upcoming deadlines"}</strong>
         </div>
       </section>
       <div className="stats-grid">

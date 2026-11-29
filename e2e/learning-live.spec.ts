@@ -153,6 +153,8 @@ test("an administrator, instructor, and student complete a live academic workflo
       .fill("Describe the relationships between a student, course, and enrollment.");
     await activityDialog.getByLabel("Due date (Manila time)").fill(due);
     await activityDialog.getByLabel("Maximum points").fill("100");
+    // New activities default to "Text and file"; this workflow submits a text answer only.
+    await activityDialog.getByLabel("Submission type").selectOption({ label: "Text response" });
     await activityDialog.getByRole("button", { name: "Save activity" }).click();
     await expect(instructor.getByText("Activity created.", { exact: true })).toBeVisible();
     await expect(
