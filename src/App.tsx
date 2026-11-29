@@ -4,6 +4,7 @@ import { pageForRole, titles, workspace } from "./app/navigation";
 import { api, ApiError, errorMessage, type SessionUser } from "./app/api";
 import { Sidebar } from "./app/Sidebar";
 import { Header } from "./app/Header";
+import { HelpPage } from "./features/help/HelpPage";
 import { EmptyPage } from "./components/ui/EmptyPage";
 import { Toaster } from "./components/ui/Toast";
 import { MaterialsPage } from "./features/materials/MaterialsPage";
@@ -282,14 +283,7 @@ export default function App() {
           onSessionExpired={endSession}
         />
       );
-    return (
-      <div className="page">
-        <EmptyPage
-          title="Help & Support"
-          copy="Browse student guides or contact the university learning support team."
-        />
-      </div>
-    );
+    return <HelpPage role={user.role} />;
   })();
   return (
     <div className="app-shell">

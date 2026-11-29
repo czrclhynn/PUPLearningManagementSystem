@@ -20,5 +20,6 @@
 @import "./features/learning/learning.css";
 @import "./features/gradebook/gradebook.css";
 @import "./features/attendance/platform.css";
+@import "./features/help/help.css";
 @import "./styles/responsive.css";
 @import "./styles/theme.css";

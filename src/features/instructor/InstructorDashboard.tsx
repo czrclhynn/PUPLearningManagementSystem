@@ -4,6 +4,8 @@ import { courseAccent } from "../../components/ui/accent";
 import { StatCard } from "../../components/ui/StatCard";
 import { CourseWorkspace } from "../learning/CourseWorkspace";
 import { FeedStatus } from "../learning/FeedStatus";
+import { TermFilter } from "../learning/TermFilter";
+import { useCurrentTermId, useTermFilter } from "../learning/useTermFilter";
 import type { InstructorCourse } from "../learning/types";
 import { useLearning } from "../learning/useLearning";
 
@@ -21,7 +23,9 @@ export function InstructorDashboard({
     onSessionExpired,
   );
   const [courseId, setCourseId] = useState("");
-  const courses = data?.courses ?? [];
+  const allCourses = data?.courses ?? [];
+  const currentTermId = useCurrentTermId();
+  const { terms, termId, setTermId, visible: courses } = useTermFilter(allCourses, currentTermId);
   const selected = courses.find((course) => course.id === courseId) ?? courses[0];
   const loaded = !!data;
   useEffect(() => {
@@ -80,6 +84,7 @@ export function InstructorDashboard({
                   <h2>Assigned courses</h2>
                   <p>Open a course to manage its roster and activities.</p>
                 </div>
+                <TermFilter terms={terms} value={termId} onChange={setTermId} />
               </div>
               {courses.map((course) => (
                 <div className="managed-course" key={course.id}>
@@ -89,7 +94,9 @@ export function InstructorDashboard({
                   <div>
                     <strong>{course.course_name}</strong>
                     <p>
-                      {course.course_code} · {course.enrolled} active enrollments · {course.status}
+                      {course.course_code}
+                      {course.term_name ? ` · ${course.term_name}` : ""} · {course.enrolled} active
+                      enrollments · {course.status}
                     </p>
                   </div>
                   <button

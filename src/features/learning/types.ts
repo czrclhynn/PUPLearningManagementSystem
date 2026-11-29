@@ -7,6 +7,8 @@ export type LearningCourse = {
   instructor_name: string;
   description: string;
   status: RecordStatus;
+  term_id?: string | null;
+  term_name?: string | null;
 };
 
 export type SubmissionType = "text" | "file" | "both";

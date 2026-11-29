@@ -26,6 +26,7 @@ export function CourseCard({
       <div className="course-body">
         <span className="course-code">{course.course_code}</span>
         <h3>{course.course_name}</h3>
+        {course.term_name && <span className="course-term">{course.term_name}</span>}
         <div className="instructor-line">
           <div className="mini-avatar">{course.instructor_name[0]}</div>
           {course.instructor_name}

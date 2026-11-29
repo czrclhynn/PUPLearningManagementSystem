@@ -1,6 +1,8 @@
 import { useState } from "react";
 import { Grid2X2, List, Search } from "lucide-react";
 import { CourseCard } from "./CourseCard";
+import { TermFilter } from "../learning/TermFilter";
+import { useCurrentTermId, useTermFilter } from "../learning/useTermFilter";
 import type { StudentLearning } from "../learning/types";
 
 export function CoursesPage({
@@ -13,7 +15,9 @@ export function CoursesPage({
   const [search, setSearch] = useState("");
   const [grid, setGrid] = useState(true);
   const query = search.trim().toLowerCase();
-  const filtered = learning.courses.filter((course) =>
+  const currentTermId = useCurrentTermId();
+  const { terms, termId, setTermId, visible } = useTermFilter(learning.courses, currentTermId);
+  const filtered = visible.filter((course) =>
     `${course.course_name} ${course.course_code}`.toLowerCase().includes(query),
   );
   return (
@@ -35,6 +39,7 @@ export function CoursesPage({
             placeholder="Search by course or code..."
           />
         </div>
+        <TermFilter terms={terms} value={termId} onChange={setTermId} />
         <div className="view-toggle">
           <button
             className={grid ? "active" : ""}
@@ -53,8 +58,8 @@ export function CoursesPage({
         </div>
       </div>
       <div className="tabs">
-        <button className="active">
-          Enrolled courses <span>{learning.courses.length}</span>
+        <button type="button" className="active" aria-current="true">
+          Enrolled courses <span>{visible.length}</span>
         </button>
       </div>
       <div className={`course-grid ${grid ? "" : "list-view"}`}>
