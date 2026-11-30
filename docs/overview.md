@@ -8,8 +8,8 @@
 | Course | INTE301 SIA |
 | Group | Group 10 |
 | Requirement | Project 2 (Web Base, LMS, ppt, activities) |
-| Members | **TODO:** list the group members (not stated in the repository) |
-| Instructor | **TODO:** instructor name |
+| Members | Czercie Basco |
+| Instructor | Rodel Villarez |
 | Date submitted | **TODO:** submission date |
 | Repository | https://github.com/czrclhynn/PUPLearningManagementSystem |
 
