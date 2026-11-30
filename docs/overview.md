@@ -8,9 +8,9 @@
 | Course | INTE301 SIA |
 | Group | Group 10 |
 | Requirement | Project 2 (Web Base, LMS, ppt, activities) |
-| Members | Czercie Basco |
+| Members | Czercie Basco, Geena Nuesca, Jan Darwin Eugenio, Troy Lauren Lazaro, Kyle Cervantes |
 | Instructor | Rodel Villarez |
-| Date submitted | **TODO:** submission date |
+| Date submitted | November 30, 2026 |
 | Repository | https://github.com/czrclhynn/PUPLearningManagementSystem |
 
 Git contributors (GitHub names, from the commit history up to commit `0676439`, 2026-11-30 05:50 Asia/Manila): Czercie Lhyanne Basco (czrclhynn), Jenel-web (jenellll), Dar. **TODO:** match these accounts to member names and roles.
