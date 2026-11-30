@@ -8,7 +8,7 @@
 | Course | INTE301 SIA |
 | Group | Group 10 |
 | Requirement | Project 2 (Web Base, LMS, ppt, activities) |
-| Members | Czercie Basco(czrclhynn), Geena Nuesca, Jan Darwin Eugenio(learningDar), Troy Lauren Lazaro(Troy-LL), Kyle Cervantes(Skript3rd) |
+| Members | Czercie Basco(czrclhynn), Geena Nuesca, Jan Darwin Eugenio(learningDar), Troy Lauren Lazaro(Troy-LL), Kyle Cervantes(Skript3rd), Mark Jenel Cortas(Jenel-web) |
 | Instructor | Rodel Villarez |
 | Date submitted | November 30, 2026 |
 | Repository | https://github.com/czrclhynn/PUPLearningManagementSystem |
