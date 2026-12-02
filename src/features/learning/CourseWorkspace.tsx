@@ -10,6 +10,7 @@ import { DownloadFileButton } from "./files";
 import type { Activity, StaffCourse, StaffSubmission } from "./types";
 import { useLearning } from "./useLearning";
 import { QuizBuilder } from "../quizzes/QuizBuilder";
+import { CourseFiles } from "../materials/CourseFiles";
 
 export function CourseWorkspace({
   courseId,
@@ -98,6 +99,20 @@ export function CourseWorkspace({
           {course.description || "No course description has been provided."}
         </p>
       </section>
+      {course.status === "Active" && (
+        <section className="card learning-panel">
+          <div className="section-head">
+            <h2>Learning Materials</h2>
+          </div>
+          <CourseFiles
+            key={courseId}
+            courseId={courseId}
+            canUpload
+            onSessionExpired={onSessionExpired}
+            empty="No PowerPoint lessons have been uploaded to this course."
+          />
+        </section>
+      )}
       <section className="card learning-panel">
         <div className="section-head">
           <div>

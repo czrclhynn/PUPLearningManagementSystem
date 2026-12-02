@@ -4,6 +4,7 @@ import { initials } from "../../app/navigation";
 import { ActivitiesPage } from "../activities/ActivitiesPage";
 import { GradesPage } from "../grades/GradesPage";
 import type { LearningCourse, StudentActivity } from "../learning/types";
+import { CourseFiles } from "../materials/CourseFiles";
 
 const tabs = ["overview", "materials", "activities", "grades"] as const;
 
@@ -71,6 +72,15 @@ export function CoursePage({
       {tab === "materials" && (
         <section className="card learning-panel">
           <h2>Learning materials</h2>
+          <CourseFiles
+            courseId={course.id}
+            onSessionExpired={onSessionExpired}
+            empty={
+              active.some((activity) => activity.material_url)
+                ? undefined
+                : "No materials have been added to this course."
+            }
+          />
           {active
             .filter((activity) => activity.material_url)
             .map((activity) => (
@@ -86,9 +96,6 @@ export function CoursePage({
                 </a>
               </div>
             ))}
-          {!active.some((activity) => activity.material_url) && (
-            <p>No material links have been added to this course.</p>
-          )}
         </section>
       )}
       {tab === "activities" && (

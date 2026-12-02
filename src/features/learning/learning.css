@@ -24,6 +24,11 @@
   flex: 1 1 200px;
   min-width: 0;
 }
+.course-material-row > div {
+  flex: 1 1 200px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
 .learning-row p {
   color: var(--muted);
 }

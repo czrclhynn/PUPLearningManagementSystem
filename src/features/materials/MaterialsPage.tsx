@@ -2,15 +2,18 @@ import { useState } from "react";
 import { ExternalLink, Library } from "lucide-react";
 import { academicDate } from "../learning/academic";
 import type { LearningCourse, StudentActivity } from "../learning/types";
+import { CourseFiles } from "./CourseFiles";
 
 export function MaterialsPage({
   courses,
   activities,
   openCourse,
+  onSessionExpired,
 }: {
   courses: LearningCourse[];
   activities: StudentActivity[];
   openCourse: (id: string, tab?: string) => void;
+  onSessionExpired: () => void;
 }) {
   const [courseId, setCourseId] = useState("");
   const materials = activities.filter(
@@ -44,6 +47,18 @@ export function MaterialsPage({
         </select>
       </div>
       <section className="card learning-panel">
+        <CourseFiles
+          courseId={courseId || undefined}
+          courseCode={(id) => names.get(id)?.course_code}
+          onSessionExpired={onSessionExpired}
+          empty={
+            !materials.length
+              ? courses.length
+                ? "Your instructors haven't shared any learning materials yet."
+                : "Enroll in a course to see its learning materials."
+              : undefined
+          }
+        />
         {materials.map((activity) => {
           const course = names.get(activity.course_id);
           return (
@@ -76,13 +91,6 @@ export function MaterialsPage({
             </div>
           );
         })}
-        {!materials.length && (
-          <p>
-            {courses.length
-              ? "Your instructors haven't shared any material links yet."
-              : "Enroll in a course to see its learning materials."}
-          </p>
-        )}
       </section>
     </div>
   );

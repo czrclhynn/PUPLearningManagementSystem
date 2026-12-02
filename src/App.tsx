@@ -228,6 +228,7 @@ export default function App() {
           courses={data.courses}
           activities={data.activities}
           openCourse={openCourse}
+          onSessionExpired={endSession}
         />
       );
     if (page === "calendar")

@@ -8,6 +8,7 @@ import { registerCalendar } from "./modules/calendar.js";
 import { registerDiscussions } from "./modules/discussions.js";
 import { registerHealthRoutes } from "./modules/health/routes.js";
 import { registerLearning } from "./modules/learning.js";
+import { registerMaterials } from "./modules/materials.js";
 import { registerNotes } from "./modules/notes.js";
 import { registerPlanner } from "./modules/planner.js";
 import { registerAnalytics } from "./modules/analytics.js";
@@ -61,6 +62,7 @@ export function createApp(pool?: Pool, secureCookie = false, trustProxy: boolean
         registerAuth(api, pool, secureCookie);
         registerAdmin(api, pool);
         registerLearning(api, pool);
+        registerMaterials(api, pool);
         registerAnnouncements(api, pool);
         registerCalendar(api, pool);
         registerAccount(api, pool);
