@@ -208,6 +208,15 @@ docs/               QA guide and test plan
 - [QA guide](docs/QA_GUIDE.md): a manual walkthrough of every role, API call and email
 - [QA test plan](docs/QA_TEST_PLAN.md): the test plan and its coverage
 
+## Team/Contributors
+
+- Czercie Lhyanne Basco
+- Khyle Cervantes
+- Mark Jenel Cortas
+- Jan Darwin Eugenio
+- Troy Lauren Lazaro
+- Geena Mae Nuesca
+
 ---
 
 <div align="center">
